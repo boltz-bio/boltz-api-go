@@ -31,6 +31,7 @@ type Boltzmol string                       // Always "boltzmol"
 type Boltzprot string                      // Always "boltzprot"
 type Ccd string                            // Always "ccd"
 type CcdAtom string                        // Always "ccd_atom"
+type CdrMotifFailed string                 // Always "cdr_motif_failed"
 type ChemicalXCif string                   // Always "chemical/x-cif"
 type Contact string                        // Always "contact"
 type Custom string                         // Always "custom"
@@ -45,6 +46,7 @@ type FromTemplate string                   // Always "from_template"
 type FusionProtein string                  // Always "fusion_protein"
 type Generic string                        // Always "generic"
 type Glycan string                         // Always "glycan"
+type GlycanProximity string                // Always "glycan_proximity"
 type Insertion string                      // Always "insertion"
 type Lifetime string                       // Always "lifetime"
 type Ligand string                         // Always "ligand"
@@ -67,6 +69,7 @@ type ProteinProteinBinding string          // Always "protein_protein_binding"
 type ProteinProteinBindingMetrics string   // Always "protein_protein_binding_metrics"
 type Public string                         // Always "public"
 type RdkitDescriptorFilter string          // Always "rdkit_descriptor_filter"
+type ReferenceClash string                 // Always "reference_clash"
 type Replacement string                    // Always "replacement"
 type Residues string                       // Always "residues"
 type Rna string                            // Always "rna"
@@ -98,6 +101,7 @@ func (c Boltzmol) Default() Boltzmol                             { return "boltz
 func (c Boltzprot) Default() Boltzprot                           { return "boltzprot" }
 func (c Ccd) Default() Ccd                                       { return "ccd" }
 func (c CcdAtom) Default() CcdAtom                               { return "ccd_atom" }
+func (c CdrMotifFailed) Default() CdrMotifFailed                 { return "cdr_motif_failed" }
 func (c ChemicalXCif) Default() ChemicalXCif                     { return "chemical/x-cif" }
 func (c Contact) Default() Contact                               { return "contact" }
 func (c Custom) Default() Custom                                 { return "custom" }
@@ -112,6 +116,7 @@ func (c FromTemplate) Default() FromTemplate                     { return "from_
 func (c FusionProtein) Default() FusionProtein                   { return "fusion_protein" }
 func (c Generic) Default() Generic                               { return "generic" }
 func (c Glycan) Default() Glycan                                 { return "glycan" }
+func (c GlycanProximity) Default() GlycanProximity               { return "glycan_proximity" }
 func (c Insertion) Default() Insertion                           { return "insertion" }
 func (c Lifetime) Default() Lifetime                             { return "lifetime" }
 func (c Ligand) Default() Ligand                                 { return "ligand" }
@@ -138,6 +143,7 @@ func (c ProteinProteinBindingMetrics) Default() ProteinProteinBindingMetrics {
 }
 func (c Public) Default() Public                               { return "public" }
 func (c RdkitDescriptorFilter) Default() RdkitDescriptorFilter { return "rdkit_descriptor_filter" }
+func (c ReferenceClash) Default() ReferenceClash               { return "reference_clash" }
 func (c Replacement) Default() Replacement                     { return "replacement" }
 func (c Residues) Default() Residues                           { return "residues" }
 func (c Rna) Default() Rna                                     { return "rna" }
@@ -171,6 +177,7 @@ func (c Boltzmol) MarshalJSON() ([]byte, error)                       { return m
 func (c Boltzprot) MarshalJSON() ([]byte, error)                      { return marshalString(c) }
 func (c Ccd) MarshalJSON() ([]byte, error)                            { return marshalString(c) }
 func (c CcdAtom) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
+func (c CdrMotifFailed) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
 func (c ChemicalXCif) MarshalJSON() ([]byte, error)                   { return marshalString(c) }
 func (c Contact) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
 func (c Custom) MarshalJSON() ([]byte, error)                         { return marshalString(c) }
@@ -185,6 +192,7 @@ func (c FromTemplate) MarshalJSON() ([]byte, error)                   { return m
 func (c FusionProtein) MarshalJSON() ([]byte, error)                  { return marshalString(c) }
 func (c Generic) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
 func (c Glycan) MarshalJSON() ([]byte, error)                         { return marshalString(c) }
+func (c GlycanProximity) MarshalJSON() ([]byte, error)                { return marshalString(c) }
 func (c Insertion) MarshalJSON() ([]byte, error)                      { return marshalString(c) }
 func (c Lifetime) MarshalJSON() ([]byte, error)                       { return marshalString(c) }
 func (c Ligand) MarshalJSON() ([]byte, error)                         { return marshalString(c) }
@@ -207,6 +215,7 @@ func (c ProteinProteinBinding) MarshalJSON() ([]byte, error)          { return m
 func (c ProteinProteinBindingMetrics) MarshalJSON() ([]byte, error)   { return marshalString(c) }
 func (c Public) MarshalJSON() ([]byte, error)                         { return marshalString(c) }
 func (c RdkitDescriptorFilter) MarshalJSON() ([]byte, error)          { return marshalString(c) }
+func (c ReferenceClash) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
 func (c Replacement) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
 func (c Residues) MarshalJSON() ([]byte, error)                       { return marshalString(c) }
 func (c Rna) MarshalJSON() ([]byte, error)                            { return marshalString(c) }

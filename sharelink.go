@@ -1004,11 +1004,13 @@ type ShareLinkListPipelineResultsResponseWarning struct {
 	// Machine-readable warning code (e.g. "low_confidence", "unusual_geometry")
 	Code string `json:"code" api:"required"`
 	// Human-readable description of the warning
-	Message string `json:"message" api:"required"`
+	Message string                                                  `json:"message" api:"required"`
+	Details ShareLinkListPipelineResultsResponseWarningDetailsUnion `json:"details"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Code        respjson.Field
 		Message     respjson.Field
+		Details     respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -1019,6 +1021,345 @@ func (r ShareLinkListPipelineResultsResponseWarning) RawJSON() string { return r
 func (r *ShareLinkListPipelineResultsResponseWarning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// ShareLinkListPipelineResultsResponseWarningDetailsUnion contains all possible
+// properties and values from
+// [ShareLinkListPipelineResultsResponseWarningDetailsObject],
+// [ShareLinkListPipelineResultsResponseWarningDetailsObject2],
+// [ShareLinkListPipelineResultsResponseWarningDetailsObject3],
+// [ShareLinkListPipelineResultsResponseWarningDetailsObject4].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ShareLinkListPipelineResultsResponseWarningDetailsUnion struct {
+	Code string `json:"code"`
+	// This field is from variant
+	// [ShareLinkListPipelineResultsResponseWarningDetailsObject].
+	Sites []ShareLinkListPipelineResultsResponseWarningDetailsObjectSite `json:"sites"`
+	// This field is from variant
+	// [ShareLinkListPipelineResultsResponseWarningDetailsObject2].
+	Clashes []ShareLinkListPipelineResultsResponseWarningDetailsObject2Clash `json:"clashes"`
+	// This field is a union of
+	// [[]ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif],
+	// [[]ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif]
+	Motifs ShareLinkListPipelineResultsResponseWarningDetailsUnionMotifs `json:"motifs"`
+	JSON   struct {
+		Code    respjson.Field
+		Sites   respjson.Field
+		Clashes respjson.Field
+		Motifs  respjson.Field
+		raw     string
+	} `json:"-"`
+}
+
+func (u ShareLinkListPipelineResultsResponseWarningDetailsUnion) AsShareLinkListPipelineResultsResponseWarningDetailsObject() (v ShareLinkListPipelineResultsResponseWarningDetailsObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ShareLinkListPipelineResultsResponseWarningDetailsUnion) AsShareLinkListPipelineResultsResponseWarningDetailsObject2() (v ShareLinkListPipelineResultsResponseWarningDetailsObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ShareLinkListPipelineResultsResponseWarningDetailsUnion) AsShareLinkListPipelineResultsResponseWarningDetailsObject3() (v ShareLinkListPipelineResultsResponseWarningDetailsObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ShareLinkListPipelineResultsResponseWarningDetailsUnion) AsShareLinkListPipelineResultsResponseWarningDetailsObject4() (v ShareLinkListPipelineResultsResponseWarningDetailsObject4) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ShareLinkListPipelineResultsResponseWarningDetailsUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ShareLinkListPipelineResultsResponseWarningDetailsUnionMotifs is an implicit
+// subunion of [ShareLinkListPipelineResultsResponseWarningDetailsUnion].
+// ShareLinkListPipelineResultsResponseWarningDetailsUnionMotifs provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [ShareLinkListPipelineResultsResponseWarningDetailsUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfShareLinkListPipelineResultsResponseWarningDetailsObject3Motifs
+// OfShareLinkListPipelineResultsResponseWarningDetailsObject4Motifs]
+type ShareLinkListPipelineResultsResponseWarningDetailsUnionMotifs struct {
+	// This field will be present if the value is a
+	// [[]ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif] instead of an
+	// object.
+	OfShareLinkListPipelineResultsResponseWarningDetailsObject3Motifs []ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif] instead of an
+	// object.
+	OfShareLinkListPipelineResultsResponseWarningDetailsObject4Motifs []ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif `json:",inline"`
+	JSON                                                              struct {
+		OfShareLinkListPipelineResultsResponseWarningDetailsObject3Motifs respjson.Field
+		OfShareLinkListPipelineResultsResponseWarningDetailsObject4Motifs respjson.Field
+		raw                                                               string
+	} `json:"-"`
+}
+
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsUnionMotifs) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject struct {
+	Code constant.GlycanProximity `json:"code" default:"glycan_proximity"`
+	// Target residues whose attached glycans the binder approaches
+	Sites []ShareLinkListPipelineResultsResponseWarningDetailsObjectSite `json:"sites" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Sites       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject) RawJSON() string { return r.JSON.raw }
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObjectSite struct {
+	// Target chain ID in the result structure
+	ChainID string `json:"chain_id" api:"required"`
+	// Zero-based position in that chain of the result structure, not author numbering
+	ResidueIndex int64 `json:"residue_index" api:"required"`
+	// Author insertion code, for display
+	Icode string `json:"icode"`
+	// Author residue number, for display
+	Resnum int64 `json:"resnum"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID      respjson.Field
+		ResidueIndex respjson.Field
+		Icode        respjson.Field
+		Resnum       respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObjectSite) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObjectSite) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject2 struct {
+	// Residue pairs that overlap, largest overlap first
+	Clashes []ShareLinkListPipelineResultsResponseWarningDetailsObject2Clash `json:"clashes" api:"required"`
+	Code    constant.ReferenceClash                                          `json:"code" default:"reference_clash"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Clashes     respjson.Field
+		Code        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject2Clash struct {
+	Binder ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashBinder `json:"binder" api:"required"`
+	// How far the closest atom pair overlaps
+	OverlapAngstroms float64                                                                 `json:"overlap_angstroms" api:"required"`
+	Reference        ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashReference `json:"reference" api:"required"`
+	// The reference structure the binder overlaps
+	ReferenceID string `json:"reference_id" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Binder           respjson.Field
+		OverlapAngstroms respjson.Field
+		Reference        respjson.Field
+		ReferenceID      respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject2Clash) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject2Clash) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashBinder struct {
+	// Binder chain ID
+	ChainID string `json:"chain_id" api:"required"`
+	// Zero-based position in the binder chain sequence
+	ResidueIndex int64 `json:"residue_index" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID      respjson.Field
+		ResidueIndex respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashBinder) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashBinder) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashReference struct {
+	// Chain ID in the reference structure
+	ChainID string `json:"chain_id" api:"required"`
+	// Author residue number in the reference structure
+	Resnum int64 `json:"resnum" api:"required"`
+	// Author insertion code in the reference structure
+	Icode string `json:"icode"`
+	// Zero-based position in the reference chain, when it is known
+	ResidueIndex int64 `json:"residue_index"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID      respjson.Field
+		Resnum       respjson.Field
+		Icode        respjson.Field
+		ResidueIndex respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashReference) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject3 struct {
+	// Any of "motif_exclusion", "glycosylation_motif".
+	Code   ShareLinkListPipelineResultsResponseWarningDetailsObject3Code    `json:"code" api:"required"`
+	Motifs []ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif `json:"motifs" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Motifs      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject3Code string
+
+const (
+	ShareLinkListPipelineResultsResponseWarningDetailsObject3CodeMotifExclusion     ShareLinkListPipelineResultsResponseWarningDetailsObject3Code = "motif_exclusion"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject3CodeGlycosylationMotif ShareLinkListPipelineResultsResponseWarningDetailsObject3Code = "glycosylation_motif"
+)
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif struct {
+	// Binder chain ID
+	ChainID string `json:"chain_id" api:"required"`
+	// Zero-based inclusive end of the match
+	EndIndex int64 `json:"end_index" api:"required"`
+	// The motif that matched
+	Motif string `json:"motif" api:"required"`
+	// Zero-based start of the match in the chain sequence
+	StartIndex int64 `json:"start_index" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID     respjson.Field
+		EndIndex    respjson.Field
+		Motif       respjson.Field
+		StartIndex  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject4 struct {
+	Code   constant.CdrMotifFailed                                          `json:"code" default:"cdr_motif_failed"`
+	Motifs []ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif `json:"motifs" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Motifs      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject4) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject4) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif struct {
+	Motif string `json:"motif" api:"required"`
+	// Any of "H1", "H2", "H3", "L1", "L2", "L3".
+	Region ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion `json:"region" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Motif       respjson.Field
+		Region      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion string
+
+const (
+	ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegionH1 ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion = "H1"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegionH2 ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion = "H2"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegionH3 ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion = "H3"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegionL1 ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion = "L1"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegionL2 ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion = "L2"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegionL3 ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion = "L3"
+)
 
 type ShareLinkReadResponse struct {
 	// Share link ID.
