@@ -67,7 +67,7 @@ func (r *AdminWorkspaceService) Get(ctx context.Context, workspaceID string, opt
 	return res, err
 }
 
-// Update a workspace
+// Requires a live-mode admin API key.
 func (r *AdminWorkspaceService) Update(ctx context.Context, workspaceID string, body AdminWorkspaceUpdateParams, opts ...option.RequestOption) (res *AdminWorkspaceUpdateResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if workspaceID == "" {
@@ -103,7 +103,7 @@ func (r *AdminWorkspaceService) ListAutoPaging(ctx context.Context, query AdminW
 }
 
 // Archives a workspace and deactivates all its API keys. This action is
-// irreversible.
+// irreversible. Requires a live-mode admin API key.
 func (r *AdminWorkspaceService) Archive(ctx context.Context, workspaceID string, opts ...option.RequestOption) (res *AdminWorkspaceArchiveResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if workspaceID == "" {
@@ -131,8 +131,8 @@ func (r *AdminWorkspaceService) GetSpendingLimit(ctx context.Context, workspaceI
 
 // Create or replace the absolute lifetime spending ceiling for a workspace.
 // Tracking starts when the limit is first configured. The new limit cannot be
-// lower than accrued usage plus spend reserved by active work. Requires an admin
-// API key.
+// lower than accrued usage plus spend reserved by active work. Requires a
+// live-mode admin API key.
 func (r *AdminWorkspaceService) SetSpendingLimit(ctx context.Context, workspaceID string, body AdminWorkspaceSetSpendingLimitParams, opts ...option.RequestOption) (res *AdminWorkspaceSetSpendingLimitResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if workspaceID == "" {
