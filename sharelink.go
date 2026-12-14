@@ -1184,12 +1184,15 @@ type ShareLinkListPipelineResultsResponseWarningDetailsObject2Clash struct {
 	Reference        ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashReference `json:"reference" api:"required"`
 	// The reference structure the binder overlaps
 	ReferenceID string `json:"reference_id" api:"required"`
+	// Any of "input_target", "preserved".
+	Source ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashSource `json:"source"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Binder           respjson.Field
 		OverlapAngstroms respjson.Field
 		Reference        respjson.Field
 		ReferenceID      respjson.Field
+		Source           respjson.Field
 		ExtraFields      map[string]respjson.Field
 		raw              string
 	} `json:"-"`
@@ -1252,6 +1255,13 @@ func (r ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashReference)
 func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashReference) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashSource string
+
+const (
+	ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashSourceInputTarget ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashSource = "input_target"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashSourcePreserved   ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashSource = "preserved"
+)
 
 type ShareLinkListPipelineResultsResponseWarningDetailsObject3 struct {
 	// Any of "motif_exclusion", "glycosylation_motif".

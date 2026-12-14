@@ -2390,12 +2390,15 @@ type ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarningD
 	Reference        ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarningDetailsObject2ClashReference `json:"reference" api:"required"`
 	// The reference structure the binder overlaps
 	ReferenceID string `json:"reference_id" api:"required"`
+	// Any of "input_target", "preserved".
+	Source ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarningDetailsObject2ClashSource `json:"source"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Binder           respjson.Field
 		OverlapAngstroms respjson.Field
 		Reference        respjson.Field
 		ReferenceID      respjson.Field
+		Source           respjson.Field
 		ExtraFields      map[string]respjson.Field
 		raw              string
 	} `json:"-"`
@@ -2458,6 +2461,13 @@ func (r ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarni
 func (r *ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarningDetailsObject2ClashReference) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+type ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarningDetailsObject2ClashSource string
+
+const (
+	ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarningDetailsObject2ClashSourceInputTarget ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarningDetailsObject2ClashSource = "input_target"
+	ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarningDetailsObject2ClashSourcePreserved   ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarningDetailsObject2ClashSource = "preserved"
+)
 
 type ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarningDetailsObject3 struct {
 	// Any of "motif_exclusion", "glycosylation_motif".
@@ -3348,12 +3358,15 @@ type ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWarning
 	Reference        ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWarningDetailsObject2ClashReference `json:"reference" api:"required"`
 	// The reference structure the binder overlaps
 	ReferenceID string `json:"reference_id" api:"required"`
+	// Any of "input_target", "preserved".
+	Source ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWarningDetailsObject2ClashSource `json:"source"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Binder           respjson.Field
 		OverlapAngstroms respjson.Field
 		Reference        respjson.Field
 		ReferenceID      respjson.Field
+		Source           respjson.Field
 		ExtraFields      map[string]respjson.Field
 		raw              string
 	} `json:"-"`
@@ -3416,6 +3429,13 @@ func (r ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWarn
 func (r *ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWarningDetailsObject2ClashReference) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+type ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWarningDetailsObject2ClashSource string
+
+const (
+	ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWarningDetailsObject2ClashSourceInputTarget ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWarningDetailsObject2ClashSource = "input_target"
+	ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWarningDetailsObject2ClashSourcePreserved   ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWarningDetailsObject2ClashSource = "preserved"
+)
 
 type ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWarningDetailsObject3 struct {
 	// Any of "motif_exclusion", "glycosylation_motif".

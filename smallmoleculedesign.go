@@ -2441,12 +2441,15 @@ type SmallMoleculeDesignListResultsResponseWarningDetailsObject2Clash struct {
 	Reference        SmallMoleculeDesignListResultsResponseWarningDetailsObject2ClashReference `json:"reference" api:"required"`
 	// The reference structure the binder overlaps
 	ReferenceID string `json:"reference_id" api:"required"`
+	// Any of "input_target", "preserved".
+	Source SmallMoleculeDesignListResultsResponseWarningDetailsObject2ClashSource `json:"source"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Binder           respjson.Field
 		OverlapAngstroms respjson.Field
 		Reference        respjson.Field
 		ReferenceID      respjson.Field
+		Source           respjson.Field
 		ExtraFields      map[string]respjson.Field
 		raw              string
 	} `json:"-"`
@@ -2509,6 +2512,13 @@ func (r SmallMoleculeDesignListResultsResponseWarningDetailsObject2ClashReferenc
 func (r *SmallMoleculeDesignListResultsResponseWarningDetailsObject2ClashReference) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+type SmallMoleculeDesignListResultsResponseWarningDetailsObject2ClashSource string
+
+const (
+	SmallMoleculeDesignListResultsResponseWarningDetailsObject2ClashSourceInputTarget SmallMoleculeDesignListResultsResponseWarningDetailsObject2ClashSource = "input_target"
+	SmallMoleculeDesignListResultsResponseWarningDetailsObject2ClashSourcePreserved   SmallMoleculeDesignListResultsResponseWarningDetailsObject2ClashSource = "preserved"
+)
 
 type SmallMoleculeDesignListResultsResponseWarningDetailsObject3 struct {
 	// Any of "motif_exclusion", "glycosylation_motif".
