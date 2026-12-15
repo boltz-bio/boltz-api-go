@@ -2337,7 +2337,7 @@ func (r *ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarn
 type ProteinSequenceRedesignListResultsResponseBinderProteinDesignResultWarningDetailsObjectSite struct {
 	// Target chain ID in the result structure
 	ChainID string `json:"chain_id" api:"required"`
-	// Zero-based position in that chain of the result structure, not author numbering
+	// Zero-based position in the target entity sequence, not author numbering
 	ResidueIndex int64 `json:"residue_index" api:"required"`
 	// Author insertion code, for display
 	Icode string `json:"icode"`
@@ -3305,7 +3305,7 @@ func (r *ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWar
 type ProteinSequenceRedesignListResultsResponseGenericProteinDesignResultWarningDetailsObjectSite struct {
 	// Target chain ID in the result structure
 	ChainID string `json:"chain_id" api:"required"`
-	// Zero-based position in that chain of the result structure, not author numbering
+	// Zero-based position in the target entity sequence, not author numbering
 	ResidueIndex int64 `json:"residue_index" api:"required"`
 	// Author insertion code, for display
 	Icode string `json:"icode"`
