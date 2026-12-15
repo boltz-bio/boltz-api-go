@@ -108,11 +108,11 @@ const (
 )
 
 type AdminUsageListParams struct {
-	// End of the time range as an ISO 8601 date-time with timezone, for example
-	// 2026-04-08T18:56:46Z
+	// End of the time range on a UTC hour boundary as an ISO 8601 date-time with
+	// timezone.
 	EndingAt time.Time `query:"ending_at" api:"required" format:"date-time" json:"-"`
-	// Start of the time range as an ISO 8601 date-time with timezone, for example
-	// 2026-04-08T18:56:46Z
+	// Start of the time range on a UTC hour boundary as an ISO 8601 date-time with
+	// timezone.
 	StartingAt time.Time `query:"starting_at" api:"required" format:"date-time" json:"-"`
 	// Time window size. HOUR supports up to 31 days per query; DAY supports up to 365
 	// days per query.
