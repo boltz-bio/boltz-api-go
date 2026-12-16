@@ -16726,11 +16726,14 @@ type ProteinDesignListResultsResponseProteinDesignResultWarning struct {
 	// Human-readable description of the warning
 	Message string                                                                 `json:"message" api:"required"`
 	Details ProteinDesignListResultsResponseProteinDesignResultWarningDetailsUnion `json:"details"`
+	// Whether this issue can be repaired.
+	Repairable bool `json:"repairable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Code        respjson.Field
 		Message     respjson.Field
 		Details     respjson.Field
+		Repairable  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -17713,11 +17716,14 @@ type ProteinDesignListResultsResponseBinderProteinDesignResultWarning struct {
 	// Human-readable description of the warning
 	Message string                                                                       `json:"message" api:"required"`
 	Details ProteinDesignListResultsResponseBinderProteinDesignResultWarningDetailsUnion `json:"details"`
+	// Whether this issue can be repaired.
+	Repairable bool `json:"repairable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Code        respjson.Field
 		Message     respjson.Field
 		Details     respjson.Field
+		Repairable  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -18681,11 +18687,14 @@ type ProteinDesignListResultsResponseGenericProteinDesignResultWarning struct {
 	// Human-readable description of the warning
 	Message string                                                                        `json:"message" api:"required"`
 	Details ProteinDesignListResultsResponseGenericProteinDesignResultWarningDetailsUnion `json:"details"`
+	// Whether this issue can be repaired.
+	Repairable bool `json:"repairable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Code        respjson.Field
 		Message     respjson.Field
 		Details     respjson.Field
+		Repairable  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
