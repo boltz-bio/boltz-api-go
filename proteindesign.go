@@ -26,11 +26,11 @@ import (
 // discriminator (`binder` or `generic`), while the legacy target plus
 // binder_specification body remains accepted for migration. Binder requests can
 // share one CIF across target and binder, sample uniformly across multiple
-// specifications, or use Boltz-managed curated antibody and nanobody defaults.
-// Results are discriminated by type: binder runs include binding metrics, while
-// generic runs return structure and secondary-structure metrics only. A generic
-// request can use a `fusion_protein` entity to concatenate two or more ordered
-// fixed, designed, or template-backed protein segments into one output chain.
+// specifications, or use Boltz-managed curated antibody and VHH defaults. Results
+// are discriminated by type: binder runs include binding metrics, while generic
+// runs return structure and secondary-structure metrics only. A generic request
+// can use a `fusion_protein` entity to concatenate two or more ordered fixed,
+// designed, or template-backed protein segments into one output chain.
 //
 // ProteinDesignService contains methods and other services that help with
 // interacting with the boltz API.
@@ -109,8 +109,8 @@ func (r *ProteinDesignService) EstimateCost(ctx context.Context, body ProteinDes
 	return res, err
 }
 
-// List binder-side protein design specifications from Boltz-managed curated
-// nanobody or antibody libraries.
+// List binder-side protein design specifications from Boltz-managed curated VHH or
+// antibody libraries.
 func (r *ProteinDesignService) ListCuratedSpecifications(ctx context.Context, query ProteinDesignListCuratedSpecificationsParams, opts ...option.RequestOption) (res *ProteinDesignListCuratedSpecificationsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "compute/v1/protein/design/curated-specifications"
@@ -529,9 +529,8 @@ func (r *ProteinDesignGetResponseInputUnionGlobalDesignFilters) UnmarshalJSON(da
 type ProteinDesignGetResponseInputProteinDesignRunInputResponse struct {
 	// Binder specification for protein design. Use no_template for sequence-defined
 	// binders, structure_template for uploaded binder structures, boltz_curated for
-	// Boltz-managed nanobody and antibody defaults, or
-	// uniformly_sampled_specifications to sample uniformly across multiple binder
-	// specifications.
+	// Boltz-managed VHH and antibody defaults, or uniformly_sampled_specifications to
+	// sample uniformly across multiple binder specifications.
 	BinderSpecification ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUnion `json:"binder_specification" api:"required"`
 	// Number of protein designs to generate. Must be between 10 and 1,000,000.
 	NumProteins int64 `json:"num_proteins" api:"required"`
@@ -673,7 +672,7 @@ type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificati
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseChainSelectionUnion `json:"chain_selection" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality  ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality  `json:"modality" api:"required"`
 	Structure ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseStructure `json:"structure" api:"required"`
 	Type      constant.StructureTemplate                                                                                                `json:"type" default:"structure_template"`
@@ -1006,6 +1005,7 @@ type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificati
 const (
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityPeptide       ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityAntibody      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityVhh           ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityNanobody      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityCustomProtein ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -1071,7 +1071,7 @@ type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificati
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality `json:"modality" api:"required"`
 	Type     constant.NoTemplate                                                                                               `json:"type" default:"no_template"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
@@ -1644,6 +1644,7 @@ type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificati
 const (
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityPeptide       ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityAntibody      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityVhh           ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityNanobody      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityCustomProtein ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -2053,15 +2054,15 @@ func (r *ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecifi
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponse struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                             `json:"type" default:"boltz_curated"`
 	// Constraints applied during sequence design
@@ -2089,6 +2090,7 @@ func (r *ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecifi
 type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder string
 
 const (
+	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzVhh      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_vhh"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzNanobody ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_nanobody"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzAntibody ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_antibody"
 )
@@ -2252,7 +2254,7 @@ type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificati
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseChainSelectionUnion `json:"chain_selection" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality  ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality  `json:"modality" api:"required"`
 	Structure ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseStructure `json:"structure" api:"required"`
 	Type      constant.StructureTemplate                                                                                                                                                     `json:"type" default:"structure_template"`
@@ -2585,6 +2587,7 @@ type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificati
 const (
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityPeptide       ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityAntibody      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityVhh           ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityNanobody      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityCustomProtein ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -2650,7 +2653,7 @@ type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificati
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality `json:"modality" api:"required"`
 	Type     constant.NoTemplate                                                                                                                                                    `json:"type" default:"no_template"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
@@ -3223,6 +3226,7 @@ type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificati
 const (
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityPeptide       ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityAntibody      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityVhh           ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityNanobody      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityCustomProtein ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -3632,15 +3636,15 @@ func (r *ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecifi
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponse struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                                                  `json:"type" default:"boltz_curated"`
 	// Constraints applied during sequence design
@@ -3668,6 +3672,7 @@ func (r *ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecifi
 type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder string
 
 const (
+	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzVhh      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_vhh"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzNanobody ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_nanobody"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzAntibody ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_antibody"
 )
@@ -3708,6 +3713,7 @@ func (r *ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecifi
 type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder string
 
 const (
+	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzVhh      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_vhh"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzNanobody ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_nanobody"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzAntibody ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_antibody"
 )
@@ -3717,6 +3723,7 @@ type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificati
 const (
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityPeptide       ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "peptide"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityAntibody      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "antibody"
+	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityVhh           ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "vhh"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityNanobody      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "nanobody"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityCustomProtein ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "custom_protein"
 )
@@ -3726,6 +3733,7 @@ const (
 type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBinder string
 
 const (
+	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzVhh      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_vhh"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzNanobody ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_nanobody"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzAntibody ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_antibody"
 )
@@ -3735,6 +3743,7 @@ type ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificati
 const (
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationModalityPeptide       ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "peptide"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationModalityAntibody      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "antibody"
+	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationModalityVhh           ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "vhh"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationModalityNanobody      ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "nanobody"
 	ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationModalityCustomProtein ProteinDesignGetResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "custom_protein"
 )
@@ -5286,7 +5295,7 @@ func (r *ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderU
 
 type ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponse struct {
 	Entities []ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality `json:"modality" api:"required"`
 	Bonds    []ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseBond   `json:"bonds"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -6434,6 +6443,7 @@ type ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingl
 const (
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityPeptide       ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "peptide"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityAntibody      ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "antibody"
+	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityVhh           ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "vhh"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityNanobody      ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "nanobody"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityCustomProtein ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "custom_protein"
 )
@@ -6816,7 +6826,7 @@ type ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderProte
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                               `json:"type" default:"boltz_curated"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -6841,6 +6851,7 @@ func (r *ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderP
 type ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder string
 
 const (
+	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzVhh      ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_vhh"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzNanobody ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_nanobody"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzAntibody ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_antibody"
 )
@@ -6918,7 +6929,7 @@ func (r *ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderU
 
 type ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponse struct {
 	Entities []ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality `json:"modality" api:"required"`
 	Bonds    []ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseBond   `json:"bonds"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -8066,6 +8077,7 @@ type ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUnifo
 const (
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityPeptide       ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "peptide"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityAntibody      ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "antibody"
+	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityVhh           ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "vhh"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityNanobody      ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "nanobody"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityCustomProtein ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "custom_protein"
 )
@@ -8448,7 +8460,7 @@ type ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUnifo
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                                                       `json:"type" default:"boltz_curated"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -8473,6 +8485,7 @@ func (r *ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderU
 type ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder string
 
 const (
+	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzVhh      ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_vhh"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzNanobody ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_nanobody"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzAntibody ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_antibody"
 )
@@ -8482,6 +8495,7 @@ const (
 type ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder string
 
 const (
+	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzVhh      ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_vhh"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzNanobody ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_nanobody"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzAntibody ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_antibody"
 )
@@ -8491,6 +8505,7 @@ type ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUnifo
 const (
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityPeptide       ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "peptide"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityAntibody      ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "antibody"
+	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityVhh           ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "vhh"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityNanobody      ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "nanobody"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityCustomProtein ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "custom_protein"
 )
@@ -8500,6 +8515,7 @@ const (
 type ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderBinder string
 
 const (
+	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzVhh      ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_vhh"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzNanobody ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_nanobody"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzAntibody ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_antibody"
 )
@@ -8509,6 +8525,7 @@ type ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderModal
 const (
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderModalityPeptide       ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderModality = "peptide"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderModalityAntibody      ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderModality = "antibody"
+	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderModalityVhh           ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderModality = "vhh"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderModalityNanobody      ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderModality = "nanobody"
 	ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderModalityCustomProtein ProteinDesignGetResponseInputBinderProteinDesignRunInputResponseBinderModality = "custom_protein"
 )
@@ -12534,9 +12551,8 @@ func (r *ProteinDesignListCuratedSpecificationsResponse) UnmarshalJSON(data []by
 type ProteinDesignListCuratedSpecificationsResponseData struct {
 	// Binder specification for protein design. Use no_template for sequence-defined
 	// binders, structure_template for uploaded binder structures, boltz_curated for
-	// Boltz-managed nanobody and antibody defaults, or
-	// uniformly_sampled_specifications to sample uniformly across multiple binder
-	// specifications.
+	// Boltz-managed VHH and antibody defaults, or uniformly_sampled_specifications to
+	// sample uniformly across multiple binder specifications.
 	BinderSpecification ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUnion `json:"binder_specification" api:"required"`
 	// Human-readable name for this curated binder specification.
 	Name string `json:"name" api:"required"`
@@ -12667,7 +12683,7 @@ type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStruct
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStructureTemplateBinderSpecChainSelectionUnion `json:"chain_selection" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStructureTemplateBinderSpecModality `json:"modality" api:"required"`
 	// How to provide a CIF structure file. URLs are auto-detected; base64 uploads must
 	// use chemical/x-cif media type.
@@ -13002,6 +13018,7 @@ type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStruct
 const (
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStructureTemplateBinderSpecModalityPeptide       ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStructureTemplateBinderSpecModality = "peptide"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStructureTemplateBinderSpecModalityAntibody      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStructureTemplateBinderSpecModality = "antibody"
+	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStructureTemplateBinderSpecModalityVhh           ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStructureTemplateBinderSpecModality = "vhh"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStructureTemplateBinderSpecModalityNanobody      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStructureTemplateBinderSpecModality = "nanobody"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStructureTemplateBinderSpecModalityCustomProtein ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationStructureTemplateBinderSpecModality = "custom_protein"
 )
@@ -13134,7 +13151,7 @@ type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemp
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemplateBinderSpecEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemplateBinderSpecModality `json:"modality" api:"required"`
 	Type     constant.NoTemplate                                                                               `json:"type" default:"no_template"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
@@ -13707,6 +13724,7 @@ type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemp
 const (
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemplateBinderSpecModalityPeptide       ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemplateBinderSpecModality = "peptide"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemplateBinderSpecModalityAntibody      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemplateBinderSpecModality = "antibody"
+	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemplateBinderSpecModalityVhh           ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemplateBinderSpecModality = "vhh"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemplateBinderSpecModalityNanobody      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemplateBinderSpecModality = "nanobody"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemplateBinderSpecModalityCustomProtein ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNoTemplateBinderSpecModality = "custom_protein"
 )
@@ -14116,15 +14134,15 @@ func (r *ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationNo
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBoltzCuratedBinderSpec struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBoltzCuratedBinderSpecBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                             `json:"type" default:"boltz_curated"`
 	// Constraints applied during sequence design
@@ -14152,6 +14170,7 @@ func (r *ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBo
 type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBoltzCuratedBinderSpecBinder string
 
 const (
+	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBoltzCuratedBinderSpecBinderBoltzVhh      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_vhh"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBoltzCuratedBinderSpecBinderBoltzNanobody ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_nanobody"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBoltzCuratedBinderSpecBinderBoltzAntibody ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_antibody"
 )
@@ -14315,7 +14334,7 @@ type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUnifor
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecChainSelectionUnion `json:"chain_selection" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality `json:"modality" api:"required"`
 	// How to provide a CIF structure file. URLs are auto-detected; base64 uploads must
 	// use chemical/x-cif media type.
@@ -14650,6 +14669,7 @@ type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUnifor
 const (
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityPeptide       ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "peptide"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityAntibody      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "antibody"
+	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityVhh           ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "vhh"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityNanobody      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "nanobody"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityCustomProtein ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "custom_protein"
 )
@@ -14782,7 +14802,7 @@ type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUnifor
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality `json:"modality" api:"required"`
 	Type     constant.NoTemplate                                                                                                                            `json:"type" default:"no_template"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
@@ -15355,6 +15375,7 @@ type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUnifor
 const (
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityPeptide       ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "peptide"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityAntibody      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "antibody"
+	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityVhh           ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "vhh"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityNanobody      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "nanobody"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityCustomProtein ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "custom_protein"
 )
@@ -15764,15 +15785,15 @@ func (r *ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUn
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpec struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                          `json:"type" default:"boltz_curated"`
 	// Constraints applied during sequence design
@@ -15800,6 +15821,7 @@ func (r *ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUn
 type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder string
 
 const (
+	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinderBoltzVhh      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_vhh"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinderBoltzNanobody ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_nanobody"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinderBoltzAntibody ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_antibody"
 )
@@ -15840,6 +15862,7 @@ func (r *ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUn
 type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBinder string
 
 const (
+	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBinderBoltzVhh      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBinder = "boltz_vhh"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBinderBoltzNanobody ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBinder = "boltz_nanobody"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBinderBoltzAntibody ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBinder = "boltz_antibody"
 )
@@ -15849,6 +15872,7 @@ type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUnifor
 const (
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationModalityPeptide       ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationModality = "peptide"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationModalityAntibody      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationModality = "antibody"
+	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationModalityVhh           ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationModality = "vhh"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationModalityNanobody      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationModality = "nanobody"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationModalityCustomProtein ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationUniformlySampledBinderSpecBinderSpecificationModality = "custom_protein"
 )
@@ -15858,6 +15882,7 @@ const (
 type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBinder string
 
 const (
+	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBinderBoltzVhh      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBinder = "boltz_vhh"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBinderBoltzNanobody ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBinder = "boltz_nanobody"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBinderBoltzAntibody ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationBinder = "boltz_antibody"
 )
@@ -15867,6 +15892,7 @@ type ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationModali
 const (
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationModalityPeptide       ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationModality = "peptide"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationModalityAntibody      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationModality = "antibody"
+	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationModalityVhh           ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationModality = "vhh"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationModalityNanobody      ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationModality = "nanobody"
 	ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationModalityCustomProtein ProteinDesignListCuratedSpecificationsResponseDataBinderSpecificationModality = "custom_protein"
 )
@@ -19414,9 +19440,8 @@ func (r *ProteinDesignResumeResponseInputUnionGlobalDesignFilters) UnmarshalJSON
 type ProteinDesignResumeResponseInputProteinDesignRunInputResponse struct {
 	// Binder specification for protein design. Use no_template for sequence-defined
 	// binders, structure_template for uploaded binder structures, boltz_curated for
-	// Boltz-managed nanobody and antibody defaults, or
-	// uniformly_sampled_specifications to sample uniformly across multiple binder
-	// specifications.
+	// Boltz-managed VHH and antibody defaults, or uniformly_sampled_specifications to
+	// sample uniformly across multiple binder specifications.
 	BinderSpecification ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUnion `json:"binder_specification" api:"required"`
 	// Number of protein designs to generate. Must be between 10 and 1,000,000.
 	NumProteins int64 `json:"num_proteins" api:"required"`
@@ -19558,7 +19583,7 @@ type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecific
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseChainSelectionUnion `json:"chain_selection" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality  ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality  `json:"modality" api:"required"`
 	Structure ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseStructure `json:"structure" api:"required"`
 	Type      constant.StructureTemplate                                                                                                   `json:"type" default:"structure_template"`
@@ -19891,6 +19916,7 @@ type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecific
 const (
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityPeptide       ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityAntibody      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityVhh           ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityNanobody      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityCustomProtein ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -19956,7 +19982,7 @@ type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecific
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality `json:"modality" api:"required"`
 	Type     constant.NoTemplate                                                                                                  `json:"type" default:"no_template"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
@@ -20529,6 +20555,7 @@ type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecific
 const (
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityPeptide       ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityAntibody      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityVhh           ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityNanobody      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityCustomProtein ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -20938,15 +20965,15 @@ func (r *ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpec
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponse struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                `json:"type" default:"boltz_curated"`
 	// Constraints applied during sequence design
@@ -20974,6 +21001,7 @@ func (r *ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpec
 type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder string
 
 const (
+	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzVhh      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_vhh"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzNanobody ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_nanobody"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzAntibody ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_antibody"
 )
@@ -21137,7 +21165,7 @@ type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecific
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseChainSelectionUnion `json:"chain_selection" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality  ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality  `json:"modality" api:"required"`
 	Structure ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseStructure `json:"structure" api:"required"`
 	Type      constant.StructureTemplate                                                                                                                                                        `json:"type" default:"structure_template"`
@@ -21470,6 +21498,7 @@ type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecific
 const (
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityPeptide       ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityAntibody      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityVhh           ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityNanobody      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityCustomProtein ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -21535,7 +21564,7 @@ type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecific
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality `json:"modality" api:"required"`
 	Type     constant.NoTemplate                                                                                                                                                       `json:"type" default:"no_template"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
@@ -22108,6 +22137,7 @@ type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecific
 const (
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityPeptide       ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityAntibody      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityVhh           ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityNanobody      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityCustomProtein ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -22517,15 +22547,15 @@ func (r *ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpec
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponse struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                                                     `json:"type" default:"boltz_curated"`
 	// Constraints applied during sequence design
@@ -22553,6 +22583,7 @@ func (r *ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpec
 type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder string
 
 const (
+	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzVhh      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_vhh"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzNanobody ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_nanobody"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzAntibody ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_antibody"
 )
@@ -22593,6 +22624,7 @@ func (r *ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpec
 type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder string
 
 const (
+	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzVhh      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_vhh"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzNanobody ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_nanobody"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzAntibody ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_antibody"
 )
@@ -22602,6 +22634,7 @@ type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecific
 const (
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityPeptide       ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "peptide"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityAntibody      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "antibody"
+	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityVhh           ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "vhh"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityNanobody      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "nanobody"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityCustomProtein ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "custom_protein"
 )
@@ -22611,6 +22644,7 @@ const (
 type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBinder string
 
 const (
+	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzVhh      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_vhh"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzNanobody ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_nanobody"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzAntibody ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_antibody"
 )
@@ -22620,6 +22654,7 @@ type ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecific
 const (
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationModalityPeptide       ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "peptide"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationModalityAntibody      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "antibody"
+	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationModalityVhh           ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "vhh"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationModalityNanobody      ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "nanobody"
 	ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationModalityCustomProtein ProteinDesignResumeResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "custom_protein"
 )
@@ -24171,7 +24206,7 @@ func (r *ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBind
 
 type ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponse struct {
 	Entities []ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality `json:"modality" api:"required"`
 	Bonds    []ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseBond   `json:"bonds"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -25319,6 +25354,7 @@ type ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSi
 const (
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityPeptide       ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "peptide"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityAntibody      ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "antibody"
+	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityVhh           ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "vhh"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityNanobody      ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "nanobody"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityCustomProtein ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "custom_protein"
 )
@@ -25701,7 +25737,7 @@ type ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderPr
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                  `json:"type" default:"boltz_curated"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -25726,6 +25762,7 @@ func (r *ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBind
 type ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder string
 
 const (
+	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzVhh      ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_vhh"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzNanobody ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_nanobody"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzAntibody ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_antibody"
 )
@@ -25803,7 +25840,7 @@ func (r *ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBind
 
 type ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponse struct {
 	Entities []ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality `json:"modality" api:"required"`
 	Bonds    []ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseBond   `json:"bonds"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -26951,6 +26988,7 @@ type ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUn
 const (
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityPeptide       ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "peptide"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityAntibody      ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "antibody"
+	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityVhh           ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "vhh"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityNanobody      ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "nanobody"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityCustomProtein ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "custom_protein"
 )
@@ -27333,7 +27371,7 @@ type ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUn
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                                                          `json:"type" default:"boltz_curated"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -27358,6 +27396,7 @@ func (r *ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBind
 type ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder string
 
 const (
+	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzVhh      ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_vhh"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzNanobody ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_nanobody"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzAntibody ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_antibody"
 )
@@ -27367,6 +27406,7 @@ const (
 type ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder string
 
 const (
+	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzVhh      ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_vhh"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzNanobody ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_nanobody"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzAntibody ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_antibody"
 )
@@ -27376,6 +27416,7 @@ type ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUn
 const (
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityPeptide       ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "peptide"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityAntibody      ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "antibody"
+	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityVhh           ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "vhh"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityNanobody      ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "nanobody"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityCustomProtein ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "custom_protein"
 )
@@ -27385,6 +27426,7 @@ const (
 type ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderBinder string
 
 const (
+	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzVhh      ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_vhh"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzNanobody ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_nanobody"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzAntibody ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_antibody"
 )
@@ -27394,6 +27436,7 @@ type ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderMo
 const (
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderModalityPeptide       ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderModality = "peptide"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderModalityAntibody      ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderModality = "antibody"
+	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderModalityVhh           ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderModality = "vhh"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderModalityNanobody      ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderModality = "nanobody"
 	ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderModalityCustomProtein ProteinDesignResumeResponseInputBinderProteinDesignRunInputResponseBinderModality = "custom_protein"
 )
@@ -31545,9 +31588,8 @@ func (r *ProteinDesignStartResponseInputUnionGlobalDesignFilters) UnmarshalJSON(
 type ProteinDesignStartResponseInputProteinDesignRunInputResponse struct {
 	// Binder specification for protein design. Use no_template for sequence-defined
 	// binders, structure_template for uploaded binder structures, boltz_curated for
-	// Boltz-managed nanobody and antibody defaults, or
-	// uniformly_sampled_specifications to sample uniformly across multiple binder
-	// specifications.
+	// Boltz-managed VHH and antibody defaults, or uniformly_sampled_specifications to
+	// sample uniformly across multiple binder specifications.
 	BinderSpecification ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUnion `json:"binder_specification" api:"required"`
 	// Number of protein designs to generate. Must be between 10 and 1,000,000.
 	NumProteins int64 `json:"num_proteins" api:"required"`
@@ -31689,7 +31731,7 @@ type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecifica
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseChainSelectionUnion `json:"chain_selection" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality  ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality  `json:"modality" api:"required"`
 	Structure ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseStructure `json:"structure" api:"required"`
 	Type      constant.StructureTemplate                                                                                                  `json:"type" default:"structure_template"`
@@ -32022,6 +32064,7 @@ type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecifica
 const (
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityPeptide       ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityAntibody      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityVhh           ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityNanobody      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityCustomProtein ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -32087,7 +32130,7 @@ type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecifica
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality `json:"modality" api:"required"`
 	Type     constant.NoTemplate                                                                                                 `json:"type" default:"no_template"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
@@ -32660,6 +32703,7 @@ type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecifica
 const (
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityPeptide       ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityAntibody      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityVhh           ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityNanobody      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityCustomProtein ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -33069,15 +33113,15 @@ func (r *ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpeci
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponse struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                               `json:"type" default:"boltz_curated"`
 	// Constraints applied during sequence design
@@ -33105,6 +33149,7 @@ func (r *ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpeci
 type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder string
 
 const (
+	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzVhh      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_vhh"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzNanobody ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_nanobody"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzAntibody ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_antibody"
 )
@@ -33268,7 +33313,7 @@ type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecifica
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseChainSelectionUnion `json:"chain_selection" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality  ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality  `json:"modality" api:"required"`
 	Structure ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseStructure `json:"structure" api:"required"`
 	Type      constant.StructureTemplate                                                                                                                                                       `json:"type" default:"structure_template"`
@@ -33601,6 +33646,7 @@ type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecifica
 const (
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityPeptide       ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityAntibody      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityVhh           ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityNanobody      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityCustomProtein ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -33666,7 +33712,7 @@ type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecifica
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality `json:"modality" api:"required"`
 	Type     constant.NoTemplate                                                                                                                                                      `json:"type" default:"no_template"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
@@ -34239,6 +34285,7 @@ type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecifica
 const (
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityPeptide       ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityAntibody      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityVhh           ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityNanobody      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityCustomProtein ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -34648,15 +34695,15 @@ func (r *ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpeci
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponse struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                                                    `json:"type" default:"boltz_curated"`
 	// Constraints applied during sequence design
@@ -34684,6 +34731,7 @@ func (r *ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpeci
 type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder string
 
 const (
+	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzVhh      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_vhh"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzNanobody ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_nanobody"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzAntibody ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_antibody"
 )
@@ -34724,6 +34772,7 @@ func (r *ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpeci
 type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder string
 
 const (
+	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzVhh      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_vhh"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzNanobody ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_nanobody"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzAntibody ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_antibody"
 )
@@ -34733,6 +34782,7 @@ type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecifica
 const (
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityPeptide       ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "peptide"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityAntibody      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "antibody"
+	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityVhh           ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "vhh"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityNanobody      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "nanobody"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityCustomProtein ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "custom_protein"
 )
@@ -34742,6 +34792,7 @@ const (
 type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBinder string
 
 const (
+	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzVhh      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_vhh"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzNanobody ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_nanobody"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzAntibody ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_antibody"
 )
@@ -34751,6 +34802,7 @@ type ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecifica
 const (
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationModalityPeptide       ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "peptide"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationModalityAntibody      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "antibody"
+	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationModalityVhh           ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "vhh"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationModalityNanobody      ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "nanobody"
 	ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationModalityCustomProtein ProteinDesignStartResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "custom_protein"
 )
@@ -36302,7 +36354,7 @@ func (r *ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinde
 
 type ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponse struct {
 	Entities []ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality `json:"modality" api:"required"`
 	Bonds    []ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseBond   `json:"bonds"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -37450,6 +37502,7 @@ type ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSin
 const (
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityPeptide       ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "peptide"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityAntibody      ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "antibody"
+	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityVhh           ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "vhh"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityNanobody      ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "nanobody"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityCustomProtein ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "custom_protein"
 )
@@ -37832,7 +37885,7 @@ type ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderPro
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                 `json:"type" default:"boltz_curated"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -37857,6 +37910,7 @@ func (r *ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinde
 type ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder string
 
 const (
+	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzVhh      ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_vhh"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzNanobody ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_nanobody"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzAntibody ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_antibody"
 )
@@ -37934,7 +37988,7 @@ func (r *ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinde
 
 type ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponse struct {
 	Entities []ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality `json:"modality" api:"required"`
 	Bonds    []ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseBond   `json:"bonds"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -39082,6 +39136,7 @@ type ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUni
 const (
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityPeptide       ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "peptide"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityAntibody      ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "antibody"
+	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityVhh           ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "vhh"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityNanobody      ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "nanobody"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityCustomProtein ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "custom_protein"
 )
@@ -39464,7 +39519,7 @@ type ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUni
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                                                         `json:"type" default:"boltz_curated"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -39489,6 +39544,7 @@ func (r *ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinde
 type ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder string
 
 const (
+	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzVhh      ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_vhh"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzNanobody ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_nanobody"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzAntibody ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_antibody"
 )
@@ -39498,6 +39554,7 @@ const (
 type ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder string
 
 const (
+	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzVhh      ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_vhh"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzNanobody ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_nanobody"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzAntibody ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_antibody"
 )
@@ -39507,6 +39564,7 @@ type ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUni
 const (
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityPeptide       ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "peptide"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityAntibody      ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "antibody"
+	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityVhh           ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "vhh"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityNanobody      ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "nanobody"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityCustomProtein ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "custom_protein"
 )
@@ -39516,6 +39574,7 @@ const (
 type ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderBinder string
 
 const (
+	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzVhh      ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_vhh"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzNanobody ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_nanobody"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzAntibody ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_antibody"
 )
@@ -39525,6 +39584,7 @@ type ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderMod
 const (
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderModalityPeptide       ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderModality = "peptide"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderModalityAntibody      ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderModality = "antibody"
+	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderModalityVhh           ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderModality = "vhh"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderModalityNanobody      ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderModality = "nanobody"
 	ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderModalityCustomProtein ProteinDesignStartResponseInputBinderProteinDesignRunInputResponseBinderModality = "custom_protein"
 )
@@ -43675,9 +43735,8 @@ func (r *ProteinDesignStopResponseInputUnionGlobalDesignFilters) UnmarshalJSON(d
 type ProteinDesignStopResponseInputProteinDesignRunInputResponse struct {
 	// Binder specification for protein design. Use no_template for sequence-defined
 	// binders, structure_template for uploaded binder structures, boltz_curated for
-	// Boltz-managed nanobody and antibody defaults, or
-	// uniformly_sampled_specifications to sample uniformly across multiple binder
-	// specifications.
+	// Boltz-managed VHH and antibody defaults, or uniformly_sampled_specifications to
+	// sample uniformly across multiple binder specifications.
 	BinderSpecification ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUnion `json:"binder_specification" api:"required"`
 	// Number of protein designs to generate. Must be between 10 and 1,000,000.
 	NumProteins int64 `json:"num_proteins" api:"required"`
@@ -43819,7 +43878,7 @@ type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificat
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseChainSelectionUnion `json:"chain_selection" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality  ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality  `json:"modality" api:"required"`
 	Structure ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseStructure `json:"structure" api:"required"`
 	Type      constant.StructureTemplate                                                                                                 `json:"type" default:"structure_template"`
@@ -44152,6 +44211,7 @@ type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificat
 const (
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityPeptide       ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityAntibody      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityVhh           ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityNanobody      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityCustomProtein ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -44217,7 +44277,7 @@ type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificat
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality `json:"modality" api:"required"`
 	Type     constant.NoTemplate                                                                                                `json:"type" default:"no_template"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
@@ -44790,6 +44850,7 @@ type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificat
 const (
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityPeptide       ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityAntibody      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityVhh           ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityNanobody      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityCustomProtein ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -45199,15 +45260,15 @@ func (r *ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecif
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponse struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                              `json:"type" default:"boltz_curated"`
 	// Constraints applied during sequence design
@@ -45235,6 +45296,7 @@ func (r *ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecif
 type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder string
 
 const (
+	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzVhh      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_vhh"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzNanobody ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_nanobody"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzAntibody ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_antibody"
 )
@@ -45398,7 +45460,7 @@ type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificat
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseChainSelectionUnion `json:"chain_selection" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality  ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality  `json:"modality" api:"required"`
 	Structure ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseStructure `json:"structure" api:"required"`
 	Type      constant.StructureTemplate                                                                                                                                                      `json:"type" default:"structure_template"`
@@ -45731,6 +45793,7 @@ type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificat
 const (
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityPeptide       ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityAntibody      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityVhh           ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityNanobody      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityCustomProtein ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -45796,7 +45859,7 @@ type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificat
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality `json:"modality" api:"required"`
 	Type     constant.NoTemplate                                                                                                                                                     `json:"type" default:"no_template"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
@@ -46369,6 +46432,7 @@ type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificat
 const (
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityPeptide       ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "peptide"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityAntibody      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "antibody"
+	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityVhh           ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "vhh"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityNanobody      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "nanobody"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityCustomProtein ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -46778,15 +46842,15 @@ func (r *ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecif
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponse struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                                                   `json:"type" default:"boltz_curated"`
 	// Constraints applied during sequence design
@@ -46814,6 +46878,7 @@ func (r *ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecif
 type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder string
 
 const (
+	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzVhh      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_vhh"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzNanobody ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_nanobody"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzAntibody ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_antibody"
 )
@@ -46854,6 +46919,7 @@ func (r *ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecif
 type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder string
 
 const (
+	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzVhh      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_vhh"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzNanobody ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_nanobody"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzAntibody ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_antibody"
 )
@@ -46863,6 +46929,7 @@ type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificat
 const (
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityPeptide       ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "peptide"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityAntibody      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "antibody"
+	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityVhh           ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "vhh"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityNanobody      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "nanobody"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityCustomProtein ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "custom_protein"
 )
@@ -46872,6 +46939,7 @@ const (
 type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBinder string
 
 const (
+	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzVhh      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_vhh"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzNanobody ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_nanobody"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzAntibody ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_antibody"
 )
@@ -46881,6 +46949,7 @@ type ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificat
 const (
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationModalityPeptide       ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "peptide"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationModalityAntibody      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "antibody"
+	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationModalityVhh           ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "vhh"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationModalityNanobody      ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "nanobody"
 	ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationModalityCustomProtein ProteinDesignStopResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "custom_protein"
 )
@@ -48432,7 +48501,7 @@ func (r *ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinder
 
 type ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponse struct {
 	Entities []ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality `json:"modality" api:"required"`
 	Bonds    []ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseBond   `json:"bonds"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -49580,6 +49649,7 @@ type ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSing
 const (
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityPeptide       ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "peptide"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityAntibody      ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "antibody"
+	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityVhh           ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "vhh"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityNanobody      ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "nanobody"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityCustomProtein ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "custom_protein"
 )
@@ -49962,7 +50032,7 @@ type ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderProt
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                `json:"type" default:"boltz_curated"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -49987,6 +50057,7 @@ func (r *ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinder
 type ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder string
 
 const (
+	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzVhh      ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_vhh"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzNanobody ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_nanobody"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzAntibody ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_antibody"
 )
@@ -50064,7 +50135,7 @@ func (r *ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinder
 
 type ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponse struct {
 	Entities []ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality `json:"modality" api:"required"`
 	Bonds    []ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseBond   `json:"bonds"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -51212,6 +51283,7 @@ type ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUnif
 const (
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityPeptide       ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "peptide"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityAntibody      ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "antibody"
+	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityVhh           ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "vhh"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityNanobody      ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "nanobody"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityCustomProtein ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "custom_protein"
 )
@@ -51594,7 +51666,7 @@ type ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUnif
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                                                        `json:"type" default:"boltz_curated"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -51619,6 +51691,7 @@ func (r *ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinder
 type ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder string
 
 const (
+	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzVhh      ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_vhh"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzNanobody ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_nanobody"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzAntibody ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_antibody"
 )
@@ -51628,6 +51701,7 @@ const (
 type ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder string
 
 const (
+	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzVhh      ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_vhh"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzNanobody ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_nanobody"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzAntibody ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_antibody"
 )
@@ -51637,6 +51711,7 @@ type ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUnif
 const (
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityPeptide       ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "peptide"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityAntibody      ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "antibody"
+	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityVhh           ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "vhh"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityNanobody      ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "nanobody"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityCustomProtein ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "custom_protein"
 )
@@ -51646,6 +51721,7 @@ const (
 type ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderBinder string
 
 const (
+	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzVhh      ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_vhh"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzNanobody ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_nanobody"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzAntibody ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_antibody"
 )
@@ -51655,6 +51731,7 @@ type ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderModa
 const (
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderModalityPeptide       ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderModality = "peptide"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderModalityAntibody      ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderModality = "antibody"
+	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderModalityVhh           ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderModality = "vhh"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderModalityNanobody      ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderModality = "nanobody"
 	ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderModalityCustomProtein ProteinDesignStopResponseInputBinderProteinDesignRunInputResponseBinderModality = "custom_protein"
 )
@@ -55530,9 +55607,8 @@ func (r *ProteinDesignEstimateCostParams) UnmarshalJSON(data []byte) error {
 type ProteinDesignEstimateCostParamsBodyProteinDesignRunInput struct {
 	// Binder specification for protein design. Use no_template for sequence-defined
 	// binders, structure_template for uploaded binder structures, boltz_curated for
-	// Boltz-managed nanobody and antibody defaults, or
-	// uniformly_sampled_specifications to sample uniformly across multiple binder
-	// specifications.
+	// Boltz-managed VHH and antibody defaults, or uniformly_sampled_specifications to
+	// sample uniformly across multiple binder specifications.
 	BinderSpecification ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUnion `json:"binder_specification,omitzero" api:"required"`
 	// Number of protein designs to generate. Must be between 10 and 1,000,000.
 	NumProteins int64 `json:"num_proteins" api:"required"`
@@ -55584,7 +55660,7 @@ type ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecification
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecChainSelectionUnion `json:"chain_selection,omitzero" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModality `json:"modality,omitzero" api:"required"`
 	// How to provide a CIF structure file. URLs are auto-detected; base64 uploads must
 	// use chemical/x-cif media type.
@@ -55792,6 +55868,7 @@ type ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecification
 const (
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModalityPeptide       ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModality = "peptide"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModalityAntibody      ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModality = "antibody"
+	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModalityVhh           ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModality = "vhh"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModalityNanobody      ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModality = "nanobody"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModalityCustomProtein ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModality = "custom_protein"
 )
@@ -55883,7 +55960,7 @@ type ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecification
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecEntityUnion `json:"entities,omitzero" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModality `json:"modality,omitzero" api:"required"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
 	// where an atom is part of a designed protein chain, assume residue indices count
@@ -56274,6 +56351,7 @@ type ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecification
 const (
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModalityPeptide       ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModality = "peptide"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModalityAntibody      ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModality = "antibody"
+	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModalityVhh           ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModality = "vhh"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModalityNanobody      ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModality = "nanobody"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModalityCustomProtein ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModality = "custom_protein"
 )
@@ -56540,17 +56618,17 @@ func (r *ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecifica
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 //
 // The properties Binder, Type are required.
 type ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpec struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinder `json:"binder,omitzero" api:"required"`
 	// Constraints applied during sequence design
 	Rules ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecRules `json:"rules,omitzero"`
@@ -56572,6 +56650,7 @@ func (r *ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecifica
 type ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinder string
 
 const (
+	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinderBoltzVhh      ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_vhh"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinderBoltzNanobody ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_nanobody"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinderBoltzAntibody ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_antibody"
 )
@@ -56654,7 +56733,7 @@ type ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecification
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecChainSelectionUnion `json:"chain_selection,omitzero" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality `json:"modality,omitzero" api:"required"`
 	// How to provide a CIF structure file. URLs are auto-detected; base64 uploads must
 	// use chemical/x-cif media type.
@@ -56862,6 +56941,7 @@ type ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecification
 const (
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityPeptide       ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "peptide"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityAntibody      ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "antibody"
+	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityVhh           ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "vhh"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityNanobody      ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "nanobody"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityCustomProtein ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "custom_protein"
 )
@@ -56953,7 +57033,7 @@ type ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecification
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecEntityUnion `json:"entities,omitzero" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality `json:"modality,omitzero" api:"required"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
 	// where an atom is part of a designed protein chain, assume residue indices count
@@ -57344,6 +57424,7 @@ type ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecification
 const (
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityPeptide       ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "peptide"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityAntibody      ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "antibody"
+	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityVhh           ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "vhh"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityNanobody      ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "nanobody"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityCustomProtein ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "custom_protein"
 )
@@ -57610,17 +57691,17 @@ func (r *ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecifica
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 //
 // The properties Binder, Type are required.
 type ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpec struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder `json:"binder,omitzero" api:"required"`
 	// Constraints applied during sequence design
 	Rules ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecRules `json:"rules,omitzero"`
@@ -57642,6 +57723,7 @@ func (r *ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecifica
 type ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder string
 
 const (
+	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinderBoltzVhh      ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_vhh"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinderBoltzNanobody ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_nanobody"
 	ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinderBoltzAntibody ProteinDesignEstimateCostParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_antibody"
 )
@@ -58671,7 +58753,7 @@ func (u *ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUni
 // The properties Entities, Modality are required.
 type ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinder struct {
 	Entities []ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderEntityUnion `json:"entities,omitzero" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModality `json:"modality,omitzero" api:"required"`
 	Bonds    []ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderBond   `json:"bonds,omitzero"`
 	paramObj
@@ -59369,6 +59451,7 @@ type ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleP
 const (
 	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModalityPeptide       ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModality = "peptide"
 	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModalityAntibody      ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModality = "antibody"
+	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModalityVhh           ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModality = "vhh"
 	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModalityNanobody      ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModality = "nanobody"
 	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModalityCustomProtein ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModality = "custom_protein"
 )
@@ -59616,7 +59699,7 @@ type ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderProtein
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinder `json:"binder,omitzero" api:"required"`
 	// This field can be elided, and will marshal its zero value as "boltz_curated".
 	Type constant.BoltzCurated `json:"type" default:"boltz_curated"`
@@ -59636,6 +59719,7 @@ func (r *ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderPro
 type ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinder string
 
 const (
+	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinderBoltzVhh      ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinder = "boltz_vhh"
 	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinderBoltzNanobody ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinder = "boltz_nanobody"
 	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinderBoltzAntibody ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinder = "boltz_antibody"
 )
@@ -59676,7 +59760,7 @@ func (u *ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUni
 // The properties Entities, Modality are required.
 type ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinder struct {
 	Entities []ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderEntityUnion `json:"entities,omitzero" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModality `json:"modality,omitzero" api:"required"`
 	Bonds    []ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderBond   `json:"bonds,omitzero"`
 	paramObj
@@ -60374,6 +60458,7 @@ type ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniform
 const (
 	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModalityPeptide       ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModality = "peptide"
 	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModalityAntibody      ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModality = "antibody"
+	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModalityVhh           ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModality = "vhh"
 	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModalityNanobody      ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModality = "nanobody"
 	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModalityCustomProtein ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModality = "custom_protein"
 )
@@ -60621,7 +60706,7 @@ type ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniform
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinder `json:"binder,omitzero" api:"required"`
 	// This field can be elided, and will marshal its zero value as "boltz_curated".
 	Type constant.BoltzCurated `json:"type" default:"boltz_curated"`
@@ -60641,6 +60726,7 @@ func (r *ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUni
 type ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinder string
 
 const (
+	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinderBoltzVhh      ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinder = "boltz_vhh"
 	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinderBoltzNanobody ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinder = "boltz_nanobody"
 	ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinderBoltzAntibody ProteinDesignEstimateCostParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinder = "boltz_antibody"
 )
@@ -62933,9 +63019,10 @@ func (r *ProteinDesignEstimateCostParamsBodyGenericProteinDesignRunInputGlobalDe
 }
 
 type ProteinDesignListCuratedSpecificationsParams struct {
-	// Curated binder library to retrieve.
+	// Curated binder library to retrieve. Use 'vhh' or 'antibody' ('nanobody' is a
+	// deprecated alias for 'vhh').
 	//
-	// Any of "nanobody", "antibody".
+	// Any of "vhh", "antibody", "nanobody".
 	Type ProteinDesignListCuratedSpecificationsParamsType `query:"type,omitzero" api:"required" json:"-"`
 	paramObj
 }
@@ -62949,12 +63036,14 @@ func (r ProteinDesignListCuratedSpecificationsParams) URLQuery() (v url.Values, 
 	})
 }
 
-// Curated binder library to retrieve.
+// Curated binder library to retrieve. Use 'vhh' or 'antibody' ('nanobody' is a
+// deprecated alias for 'vhh').
 type ProteinDesignListCuratedSpecificationsParamsType string
 
 const (
-	ProteinDesignListCuratedSpecificationsParamsTypeNanobody ProteinDesignListCuratedSpecificationsParamsType = "nanobody"
+	ProteinDesignListCuratedSpecificationsParamsTypeVhh      ProteinDesignListCuratedSpecificationsParamsType = "vhh"
 	ProteinDesignListCuratedSpecificationsParamsTypeAntibody ProteinDesignListCuratedSpecificationsParamsType = "antibody"
+	ProteinDesignListCuratedSpecificationsParamsTypeNanobody ProteinDesignListCuratedSpecificationsParamsType = "nanobody"
 )
 
 type ProteinDesignListResultsParams struct {
@@ -63021,9 +63110,8 @@ func (r *ProteinDesignStartParams) UnmarshalJSON(data []byte) error {
 type ProteinDesignStartParamsBodyProteinDesignRunInput struct {
 	// Binder specification for protein design. Use no_template for sequence-defined
 	// binders, structure_template for uploaded binder structures, boltz_curated for
-	// Boltz-managed nanobody and antibody defaults, or
-	// uniformly_sampled_specifications to sample uniformly across multiple binder
-	// specifications.
+	// Boltz-managed VHH and antibody defaults, or uniformly_sampled_specifications to
+	// sample uniformly across multiple binder specifications.
 	BinderSpecification ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUnion `json:"binder_specification,omitzero" api:"required"`
 	// Number of protein designs to generate. Must be between 10 and 1,000,000.
 	NumProteins int64 `json:"num_proteins" api:"required"`
@@ -63075,7 +63163,7 @@ type ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructu
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecChainSelectionUnion `json:"chain_selection,omitzero" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModality `json:"modality,omitzero" api:"required"`
 	// How to provide a CIF structure file. URLs are auto-detected; base64 uploads must
 	// use chemical/x-cif media type.
@@ -63283,6 +63371,7 @@ type ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructu
 const (
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModalityPeptide       ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModality = "peptide"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModalityAntibody      ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModality = "antibody"
+	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModalityVhh           ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModality = "vhh"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModalityNanobody      ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModality = "nanobody"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModalityCustomProtein ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationStructureTemplateBinderSpecModality = "custom_protein"
 )
@@ -63374,7 +63463,7 @@ type ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTempl
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecEntityUnion `json:"entities,omitzero" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModality `json:"modality,omitzero" api:"required"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
 	// where an atom is part of a designed protein chain, assume residue indices count
@@ -63765,6 +63854,7 @@ type ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTempl
 const (
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModalityPeptide       ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModality = "peptide"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModalityAntibody      ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModality = "antibody"
+	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModalityVhh           ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModality = "vhh"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModalityNanobody      ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModality = "nanobody"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModalityCustomProtein ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoTemplateBinderSpecModality = "custom_protein"
 )
@@ -64031,17 +64121,17 @@ func (r *ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationNoT
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 //
 // The properties Binder, Type are required.
 type ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpec struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinder `json:"binder,omitzero" api:"required"`
 	// Constraints applied during sequence design
 	Rules ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecRules `json:"rules,omitzero"`
@@ -64063,6 +64153,7 @@ func (r *ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationBol
 type ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinder string
 
 const (
+	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinderBoltzVhh      ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_vhh"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinderBoltzNanobody ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_nanobody"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinderBoltzAntibody ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_antibody"
 )
@@ -64145,7 +64236,7 @@ type ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniform
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecChainSelectionUnion `json:"chain_selection,omitzero" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality `json:"modality,omitzero" api:"required"`
 	// How to provide a CIF structure file. URLs are auto-detected; base64 uploads must
 	// use chemical/x-cif media type.
@@ -64353,6 +64444,7 @@ type ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniform
 const (
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityPeptide       ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "peptide"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityAntibody      ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "antibody"
+	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityVhh           ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "vhh"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityNanobody      ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "nanobody"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModalityCustomProtein ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationStructureTemplateBinderSpecModality = "custom_protein"
 )
@@ -64444,7 +64536,7 @@ type ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniform
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecEntityUnion `json:"entities,omitzero" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality `json:"modality,omitzero" api:"required"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
 	// where an atom is part of a designed protein chain, assume residue indices count
@@ -64835,6 +64927,7 @@ type ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniform
 const (
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityPeptide       ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "peptide"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityAntibody      ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "antibody"
+	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityVhh           ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "vhh"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityNanobody      ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "nanobody"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModalityCustomProtein ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationNoTemplateBinderSpecModality = "custom_protein"
 )
@@ -65101,17 +65194,17 @@ func (r *ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUni
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 //
 // The properties Binder, Type are required.
 type ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpec struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder `json:"binder,omitzero" api:"required"`
 	// Constraints applied during sequence design
 	Rules ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecRules `json:"rules,omitzero"`
@@ -65133,6 +65226,7 @@ func (r *ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUni
 type ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder string
 
 const (
+	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinderBoltzVhh      ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_vhh"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinderBoltzNanobody ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_nanobody"
 	ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinderBoltzAntibody ProteinDesignStartParamsBodyProteinDesignRunInputBinderSpecificationUniformlySampledBinderSpecBinderSpecificationBoltzCuratedBinderSpecBinder = "boltz_antibody"
 )
@@ -66162,7 +66256,7 @@ func (u *ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUnion) Unm
 // The properties Entities, Modality are required.
 type ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinder struct {
 	Entities []ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderEntityUnion `json:"entities,omitzero" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModality `json:"modality,omitzero" api:"required"`
 	Bonds    []ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderBond   `json:"bonds,omitzero"`
 	paramObj
@@ -66860,6 +66954,7 @@ type ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinD
 const (
 	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModalityPeptide       ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModality = "peptide"
 	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModalityAntibody      ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModality = "antibody"
+	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModalityVhh           ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModality = "vhh"
 	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModalityNanobody      ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModality = "nanobody"
 	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModalityCustomProtein ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderSingleProteinDesignBinderModality = "custom_protein"
 )
@@ -67107,7 +67202,7 @@ type ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderProteinDesignB
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinder `json:"binder,omitzero" api:"required"`
 	// This field can be elided, and will marshal its zero value as "boltz_curated".
 	Type constant.BoltzCurated `json:"type" default:"boltz_curated"`
@@ -67127,6 +67222,7 @@ func (r *ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderProteinDes
 type ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinder string
 
 const (
+	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinderBoltzVhh      ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinder = "boltz_vhh"
 	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinderBoltzNanobody ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinder = "boltz_nanobody"
 	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinderBoltzAntibody ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderProteinDesignBoltzCuratedBinderBinder = "boltz_antibody"
 )
@@ -67167,7 +67263,7 @@ func (u *ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlyS
 // The properties Entities, Modality are required.
 type ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinder struct {
 	Entities []ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderEntityUnion `json:"entities,omitzero" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModality `json:"modality,omitzero" api:"required"`
 	Bonds    []ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderBond   `json:"bonds,omitzero"`
 	paramObj
@@ -67865,6 +67961,7 @@ type ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampl
 const (
 	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModalityPeptide       ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModality = "peptide"
 	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModalityAntibody      ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModality = "antibody"
+	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModalityVhh           ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModality = "vhh"
 	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModalityNanobody      ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModality = "nanobody"
 	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModalityCustomProtein ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationSingleProteinDesignBinderModality = "custom_protein"
 )
@@ -68112,7 +68209,7 @@ type ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampl
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinder `json:"binder,omitzero" api:"required"`
 	// This field can be elided, and will marshal its zero value as "boltz_curated".
 	Type constant.BoltzCurated `json:"type" default:"boltz_curated"`
@@ -68132,6 +68229,7 @@ func (r *ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlyS
 type ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinder string
 
 const (
+	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinderBoltzVhh      ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinder = "boltz_vhh"
 	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinderBoltzNanobody ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinder = "boltz_nanobody"
 	ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinderBoltzAntibody ProteinDesignStartParamsBodyBinderProteinDesignRunInputBinderUniformlySampledProteinDesignBinderSpecificationProteinDesignBoltzCuratedBinderBinder = "boltz_antibody"
 )
