@@ -39,6 +39,9 @@ func TestAdminUsageListWithOptionalParams(t *testing.T) {
 		},
 		Limit: boltzapi.Int(1),
 		Page:  boltzapi.String("page"),
+		Units: boltzapi.AdminUsageListParamsUnitsUnion{
+			OfAdminUsageListsUnitsString: boltzapi.Opt(boltzapi.AdminUsageListParamsUnitsStringPredictionUnits),
+		},
 		WorkspaceIDs: boltzapi.AdminUsageListParamsWorkspaceIDsUnion{
 			OfString: boltzapi.String("string"),
 		},

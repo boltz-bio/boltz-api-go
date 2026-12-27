@@ -191,7 +191,7 @@ func TestProteinDesignListCuratedSpecifications(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.Protein.Design.ListCuratedSpecifications(context.TODO(), boltzapi.ProteinDesignListCuratedSpecificationsParams{
-		Type: boltzapi.ProteinDesignListCuratedSpecificationsParamsTypeNanobody,
+		Type: boltzapi.ProteinDesignListCuratedSpecificationsParamsTypeVhh,
 	})
 	if err != nil {
 		var apierr *boltzapi.Error

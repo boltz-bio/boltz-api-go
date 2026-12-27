@@ -2582,11 +2582,16 @@ type ProteinLibraryScreenListResultsResponseWarning struct {
 	// Machine-readable warning code (e.g. "low_confidence", "unusual_geometry")
 	Code string `json:"code" api:"required"`
 	// Human-readable description of the warning
-	Message string `json:"message" api:"required"`
+	Message string                                                     `json:"message" api:"required"`
+	Details ProteinLibraryScreenListResultsResponseWarningDetailsUnion `json:"details"`
+	// Whether this issue can be repaired.
+	Repairable bool `json:"repairable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Code        respjson.Field
 		Message     respjson.Field
+		Details     respjson.Field
+		Repairable  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2597,6 +2602,360 @@ func (r ProteinLibraryScreenListResultsResponseWarning) RawJSON() string { retur
 func (r *ProteinLibraryScreenListResultsResponseWarning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// ProteinLibraryScreenListResultsResponseWarningDetailsUnion contains all possible
+// properties and values from
+// [ProteinLibraryScreenListResultsResponseWarningDetailsObject],
+// [ProteinLibraryScreenListResultsResponseWarningDetailsObject2],
+// [ProteinLibraryScreenListResultsResponseWarningDetailsObject3],
+// [ProteinLibraryScreenListResultsResponseWarningDetailsObject4].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ProteinLibraryScreenListResultsResponseWarningDetailsUnion struct {
+	Code string `json:"code"`
+	// This field is from variant
+	// [ProteinLibraryScreenListResultsResponseWarningDetailsObject].
+	Sites []ProteinLibraryScreenListResultsResponseWarningDetailsObjectSite `json:"sites"`
+	// This field is from variant
+	// [ProteinLibraryScreenListResultsResponseWarningDetailsObject2].
+	Clashes []ProteinLibraryScreenListResultsResponseWarningDetailsObject2Clash `json:"clashes"`
+	// This field is a union of
+	// [[]ProteinLibraryScreenListResultsResponseWarningDetailsObject3Motif],
+	// [[]ProteinLibraryScreenListResultsResponseWarningDetailsObject4Motif]
+	Motifs ProteinLibraryScreenListResultsResponseWarningDetailsUnionMotifs `json:"motifs"`
+	JSON   struct {
+		Code    respjson.Field
+		Sites   respjson.Field
+		Clashes respjson.Field
+		Motifs  respjson.Field
+		raw     string
+	} `json:"-"`
+}
+
+func (u ProteinLibraryScreenListResultsResponseWarningDetailsUnion) AsProteinLibraryScreenListResultsResponseWarningDetailsObject() (v ProteinLibraryScreenListResultsResponseWarningDetailsObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ProteinLibraryScreenListResultsResponseWarningDetailsUnion) AsProteinLibraryScreenListResultsResponseWarningDetailsObject2() (v ProteinLibraryScreenListResultsResponseWarningDetailsObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ProteinLibraryScreenListResultsResponseWarningDetailsUnion) AsProteinLibraryScreenListResultsResponseWarningDetailsObject3() (v ProteinLibraryScreenListResultsResponseWarningDetailsObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ProteinLibraryScreenListResultsResponseWarningDetailsUnion) AsProteinLibraryScreenListResultsResponseWarningDetailsObject4() (v ProteinLibraryScreenListResultsResponseWarningDetailsObject4) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ProteinLibraryScreenListResultsResponseWarningDetailsUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *ProteinLibraryScreenListResultsResponseWarningDetailsUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ProteinLibraryScreenListResultsResponseWarningDetailsUnionMotifs is an implicit
+// subunion of [ProteinLibraryScreenListResultsResponseWarningDetailsUnion].
+// ProteinLibraryScreenListResultsResponseWarningDetailsUnionMotifs provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [ProteinLibraryScreenListResultsResponseWarningDetailsUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid:
+// OfProteinLibraryScreenListResultsResponseWarningDetailsObject3Motifs
+// OfProteinLibraryScreenListResultsResponseWarningDetailsObject4Motifs]
+type ProteinLibraryScreenListResultsResponseWarningDetailsUnionMotifs struct {
+	// This field will be present if the value is a
+	// [[]ProteinLibraryScreenListResultsResponseWarningDetailsObject3Motif] instead of
+	// an object.
+	OfProteinLibraryScreenListResultsResponseWarningDetailsObject3Motifs []ProteinLibraryScreenListResultsResponseWarningDetailsObject3Motif `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ProteinLibraryScreenListResultsResponseWarningDetailsObject4Motif] instead of
+	// an object.
+	OfProteinLibraryScreenListResultsResponseWarningDetailsObject4Motifs []ProteinLibraryScreenListResultsResponseWarningDetailsObject4Motif `json:",inline"`
+	JSON                                                                 struct {
+		OfProteinLibraryScreenListResultsResponseWarningDetailsObject3Motifs respjson.Field
+		OfProteinLibraryScreenListResultsResponseWarningDetailsObject4Motifs respjson.Field
+		raw                                                                  string
+	} `json:"-"`
+}
+
+func (r *ProteinLibraryScreenListResultsResponseWarningDetailsUnionMotifs) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObject struct {
+	Code constant.GlycanProximity `json:"code" default:"glycan_proximity"`
+	// Target residues whose attached glycans the binder approaches
+	Sites []ProteinLibraryScreenListResultsResponseWarningDetailsObjectSite `json:"sites" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Sites       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ProteinLibraryScreenListResultsResponseWarningDetailsObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ProteinLibraryScreenListResultsResponseWarningDetailsObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObjectSite struct {
+	// Target chain ID in the result structure
+	ChainID string `json:"chain_id" api:"required"`
+	// Zero-based position in the target entity sequence, not author numbering
+	ResidueIndex int64 `json:"residue_index" api:"required"`
+	// Author insertion code, for display
+	Icode string `json:"icode"`
+	// Author residue number, for display
+	Resnum int64 `json:"resnum"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID      respjson.Field
+		ResidueIndex respjson.Field
+		Icode        respjson.Field
+		Resnum       respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ProteinLibraryScreenListResultsResponseWarningDetailsObjectSite) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ProteinLibraryScreenListResultsResponseWarningDetailsObjectSite) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObject2 struct {
+	// Residue pairs that overlap, largest overlap first
+	Clashes []ProteinLibraryScreenListResultsResponseWarningDetailsObject2Clash `json:"clashes" api:"required"`
+	Code    constant.ReferenceClash                                             `json:"code" default:"reference_clash"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Clashes     respjson.Field
+		Code        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ProteinLibraryScreenListResultsResponseWarningDetailsObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ProteinLibraryScreenListResultsResponseWarningDetailsObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObject2Clash struct {
+	Binder ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashBinder `json:"binder" api:"required"`
+	// How far the closest atom pair overlaps
+	OverlapAngstroms float64                                                                    `json:"overlap_angstroms" api:"required"`
+	Reference        ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashReference `json:"reference" api:"required"`
+	// The reference structure the binder overlaps
+	ReferenceID string `json:"reference_id" api:"required"`
+	// Any of "input_target", "preserved".
+	Source ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashSource `json:"source"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Binder           respjson.Field
+		OverlapAngstroms respjson.Field
+		Reference        respjson.Field
+		ReferenceID      respjson.Field
+		Source           respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ProteinLibraryScreenListResultsResponseWarningDetailsObject2Clash) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ProteinLibraryScreenListResultsResponseWarningDetailsObject2Clash) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashBinder struct {
+	// Binder chain ID
+	ChainID string `json:"chain_id" api:"required"`
+	// Zero-based position in the binder chain sequence
+	ResidueIndex int64 `json:"residue_index" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID      respjson.Field
+		ResidueIndex respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashBinder) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashBinder) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashReference struct {
+	// Chain ID in the reference structure
+	ChainID string `json:"chain_id" api:"required"`
+	// Author residue number in the reference structure
+	Resnum int64 `json:"resnum" api:"required"`
+	// Author insertion code in the reference structure
+	Icode string `json:"icode"`
+	// Zero-based position in the reference chain, when it is known
+	ResidueIndex int64 `json:"residue_index"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID      respjson.Field
+		Resnum       respjson.Field
+		Icode        respjson.Field
+		ResidueIndex respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashReference) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashSource string
+
+const (
+	ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashSourceInputTarget ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashSource = "input_target"
+	ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashSourcePreserved   ProteinLibraryScreenListResultsResponseWarningDetailsObject2ClashSource = "preserved"
+)
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObject3 struct {
+	// Any of "motif_exclusion", "glycosylation_motif".
+	Code   ProteinLibraryScreenListResultsResponseWarningDetailsObject3Code    `json:"code" api:"required"`
+	Motifs []ProteinLibraryScreenListResultsResponseWarningDetailsObject3Motif `json:"motifs" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Motifs      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ProteinLibraryScreenListResultsResponseWarningDetailsObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ProteinLibraryScreenListResultsResponseWarningDetailsObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObject3Code string
+
+const (
+	ProteinLibraryScreenListResultsResponseWarningDetailsObject3CodeMotifExclusion     ProteinLibraryScreenListResultsResponseWarningDetailsObject3Code = "motif_exclusion"
+	ProteinLibraryScreenListResultsResponseWarningDetailsObject3CodeGlycosylationMotif ProteinLibraryScreenListResultsResponseWarningDetailsObject3Code = "glycosylation_motif"
+)
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObject3Motif struct {
+	// Binder chain ID
+	ChainID string `json:"chain_id" api:"required"`
+	// Zero-based inclusive end of the match
+	EndIndex int64 `json:"end_index" api:"required"`
+	// The motif that matched
+	Motif string `json:"motif" api:"required"`
+	// Zero-based start of the match in the chain sequence
+	StartIndex int64 `json:"start_index" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID     respjson.Field
+		EndIndex    respjson.Field
+		Motif       respjson.Field
+		StartIndex  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ProteinLibraryScreenListResultsResponseWarningDetailsObject3Motif) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ProteinLibraryScreenListResultsResponseWarningDetailsObject3Motif) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObject4 struct {
+	Code   constant.CdrMotifFailed                                             `json:"code" default:"cdr_motif_failed"`
+	Motifs []ProteinLibraryScreenListResultsResponseWarningDetailsObject4Motif `json:"motifs" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Motifs      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ProteinLibraryScreenListResultsResponseWarningDetailsObject4) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ProteinLibraryScreenListResultsResponseWarningDetailsObject4) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObject4Motif struct {
+	Motif string `json:"motif" api:"required"`
+	// Any of "H1", "H2", "H3", "L1", "L2", "L3".
+	Region ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion `json:"region" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Motif       respjson.Field
+		Region      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ProteinLibraryScreenListResultsResponseWarningDetailsObject4Motif) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ProteinLibraryScreenListResultsResponseWarningDetailsObject4Motif) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion string
+
+const (
+	ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegionH1 ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion = "H1"
+	ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegionH2 ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion = "H2"
+	ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegionH3 ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion = "H3"
+	ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegionL1 ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion = "L1"
+	ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegionL2 ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion = "L2"
+	ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegionL3 ProteinLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion = "L3"
+)
 
 // A protein library screening pipeline run
 type ProteinLibraryScreenResumeResponse struct {

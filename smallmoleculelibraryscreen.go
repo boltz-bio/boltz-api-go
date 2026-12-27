@@ -2311,11 +2311,16 @@ type SmallMoleculeLibraryScreenListResultsResponseWarning struct {
 	// Machine-readable warning code (e.g. "low_confidence", "unusual_geometry")
 	Code string `json:"code" api:"required"`
 	// Human-readable description of the warning
-	Message string `json:"message" api:"required"`
+	Message string                                                           `json:"message" api:"required"`
+	Details SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnion `json:"details"`
+	// Whether this issue can be repaired.
+	Repairable bool `json:"repairable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Code        respjson.Field
 		Message     respjson.Field
+		Details     respjson.Field
+		Repairable  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2326,6 +2331,361 @@ func (r SmallMoleculeLibraryScreenListResultsResponseWarning) RawJSON() string {
 func (r *SmallMoleculeLibraryScreenListResultsResponseWarning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnion contains all
+// possible properties and values from
+// [SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject],
+// [SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2],
+// [SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3],
+// [SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnion struct {
+	Code string `json:"code"`
+	// This field is from variant
+	// [SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject].
+	Sites []SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObjectSite `json:"sites"`
+	// This field is from variant
+	// [SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2].
+	Clashes []SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2Clash `json:"clashes"`
+	// This field is a union of
+	// [[]SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Motif],
+	// [[]SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4Motif]
+	Motifs SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnionMotifs `json:"motifs"`
+	JSON   struct {
+		Code    respjson.Field
+		Sites   respjson.Field
+		Clashes respjson.Field
+		Motifs  respjson.Field
+		raw     string
+	} `json:"-"`
+}
+
+func (u SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnion) AsSmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject() (v SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnion) AsSmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2() (v SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnion) AsSmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3() (v SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnion) AsSmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4() (v SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnionMotifs is an
+// implicit subunion of
+// [SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnion].
+// SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnionMotifs provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid:
+// OfSmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Motifs
+// OfSmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4Motifs]
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnionMotifs struct {
+	// This field will be present if the value is a
+	// [[]SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Motif]
+	// instead of an object.
+	OfSmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Motifs []SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Motif `json:",inline"`
+	// This field will be present if the value is a
+	// [[]SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4Motif]
+	// instead of an object.
+	OfSmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4Motifs []SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4Motif `json:",inline"`
+	JSON                                                                       struct {
+		OfSmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Motifs respjson.Field
+		OfSmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4Motifs respjson.Field
+		raw                                                                        string
+	} `json:"-"`
+}
+
+func (r *SmallMoleculeLibraryScreenListResultsResponseWarningDetailsUnionMotifs) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject struct {
+	Code constant.GlycanProximity `json:"code" default:"glycan_proximity"`
+	// Target residues whose attached glycans the binder approaches
+	Sites []SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObjectSite `json:"sites" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Sites       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObjectSite struct {
+	// Target chain ID in the result structure
+	ChainID string `json:"chain_id" api:"required"`
+	// Zero-based position in the target entity sequence, not author numbering
+	ResidueIndex int64 `json:"residue_index" api:"required"`
+	// Author insertion code, for display
+	Icode string `json:"icode"`
+	// Author residue number, for display
+	Resnum int64 `json:"resnum"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID      respjson.Field
+		ResidueIndex respjson.Field
+		Icode        respjson.Field
+		Resnum       respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObjectSite) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObjectSite) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2 struct {
+	// Residue pairs that overlap, largest overlap first
+	Clashes []SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2Clash `json:"clashes" api:"required"`
+	Code    constant.ReferenceClash                                                   `json:"code" default:"reference_clash"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Clashes     respjson.Field
+		Code        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2Clash struct {
+	Binder SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashBinder `json:"binder" api:"required"`
+	// How far the closest atom pair overlaps
+	OverlapAngstroms float64                                                                          `json:"overlap_angstroms" api:"required"`
+	Reference        SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashReference `json:"reference" api:"required"`
+	// The reference structure the binder overlaps
+	ReferenceID string `json:"reference_id" api:"required"`
+	// Any of "input_target", "preserved".
+	Source SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashSource `json:"source"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Binder           respjson.Field
+		OverlapAngstroms respjson.Field
+		Reference        respjson.Field
+		ReferenceID      respjson.Field
+		Source           respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2Clash) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2Clash) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashBinder struct {
+	// Binder chain ID
+	ChainID string `json:"chain_id" api:"required"`
+	// Zero-based position in the binder chain sequence
+	ResidueIndex int64 `json:"residue_index" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID      respjson.Field
+		ResidueIndex respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashBinder) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashBinder) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashReference struct {
+	// Chain ID in the reference structure
+	ChainID string `json:"chain_id" api:"required"`
+	// Author residue number in the reference structure
+	Resnum int64 `json:"resnum" api:"required"`
+	// Author insertion code in the reference structure
+	Icode string `json:"icode"`
+	// Zero-based position in the reference chain, when it is known
+	ResidueIndex int64 `json:"residue_index"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID      respjson.Field
+		Resnum       respjson.Field
+		Icode        respjson.Field
+		ResidueIndex respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashReference) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashSource string
+
+const (
+	SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashSourceInputTarget SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashSource = "input_target"
+	SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashSourcePreserved   SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject2ClashSource = "preserved"
+)
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3 struct {
+	// Any of "motif_exclusion", "glycosylation_motif".
+	Code   SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Code    `json:"code" api:"required"`
+	Motifs []SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Motif `json:"motifs" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Motifs      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Code string
+
+const (
+	SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3CodeMotifExclusion     SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Code = "motif_exclusion"
+	SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3CodeGlycosylationMotif SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Code = "glycosylation_motif"
+)
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Motif struct {
+	// Binder chain ID
+	ChainID string `json:"chain_id" api:"required"`
+	// Zero-based inclusive end of the match
+	EndIndex int64 `json:"end_index" api:"required"`
+	// The motif that matched
+	Motif string `json:"motif" api:"required"`
+	// Zero-based start of the match in the chain sequence
+	StartIndex int64 `json:"start_index" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID     respjson.Field
+		EndIndex    respjson.Field
+		Motif       respjson.Field
+		StartIndex  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Motif) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject3Motif) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4 struct {
+	Code   constant.CdrMotifFailed                                                   `json:"code" default:"cdr_motif_failed"`
+	Motifs []SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4Motif `json:"motifs" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Motifs      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4Motif struct {
+	Motif string `json:"motif" api:"required"`
+	// Any of "H1", "H2", "H3", "L1", "L2", "L3".
+	Region SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion `json:"region" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Motif       respjson.Field
+		Region      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4Motif) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4Motif) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion string
+
+const (
+	SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegionH1 SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion = "H1"
+	SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegionH2 SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion = "H2"
+	SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegionH3 SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion = "H3"
+	SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegionL1 SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion = "L1"
+	SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegionL2 SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion = "L2"
+	SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegionL3 SmallMoleculeLibraryScreenListResultsResponseWarningDetailsObject4MotifRegion = "L3"
+)
 
 // A small molecule library screening pipeline run
 type SmallMoleculeLibraryScreenResumeResponse struct {

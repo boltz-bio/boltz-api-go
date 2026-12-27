@@ -68,9 +68,16 @@ func (r *AdminUsageService) ListAutoPaging(ctx context.Context, query AdminUsage
 
 type AdminUsageListResponse struct {
 	EndTime time.Time `json:"end_time" api:"required" format:"date-time"`
-	// Aggregated billed quantity for this bucket
+	// Aggregated billed quantity for this bucket in the unit specified by `unit`. May
+	// be negative when a refund or adjustment lands in this window.
 	Quantity  int64     `json:"quantity" api:"required"`
 	StartTime time.Time `json:"start_time" api:"required" format:"date-time"`
+	// Unit of measurement for `quantity`. `prediction_units` counts legacy
+	// prediction-based billing units; `milli_usd` measures spend in thousandths of a
+	// US dollar (1000 = $1.00).
+	//
+	// Any of "prediction_units", "milli_usd".
+	Unit AdminUsageListResponseUnit `json:"unit" api:"required"`
 	// Any of "structure_and_binding", "small_molecule_design",
 	// "small_molecule_library_screen", "protein_design", "protein_redesign",
 	// "protein_library_screen", "adme".
@@ -82,6 +89,7 @@ type AdminUsageListResponse struct {
 		EndTime     respjson.Field
 		Quantity    respjson.Field
 		StartTime   respjson.Field
+		Unit        respjson.Field
 		Application respjson.Field
 		WorkspaceID respjson.Field
 		ExtraFields map[string]respjson.Field
@@ -94,6 +102,16 @@ func (r AdminUsageListResponse) RawJSON() string { return r.JSON.raw }
 func (r *AdminUsageListResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Unit of measurement for `quantity`. `prediction_units` counts legacy
+// prediction-based billing units; `milli_usd` measures spend in thousandths of a
+// US dollar (1000 = $1.00).
+type AdminUsageListResponseUnit string
+
+const (
+	AdminUsageListResponseUnitPredictionUnits AdminUsageListResponseUnit = "prediction_units"
+	AdminUsageListResponseUnitMilliUsd        AdminUsageListResponseUnit = "milli_usd"
+)
 
 type AdminUsageListResponseApplication string
 
@@ -108,11 +126,11 @@ const (
 )
 
 type AdminUsageListParams struct {
-	// End of the time range as an ISO 8601 date-time with timezone, for example
-	// 2026-04-08T18:56:46Z
+	// End of the time range on a UTC hour boundary as an ISO 8601 date-time with
+	// timezone.
 	EndingAt time.Time `query:"ending_at" api:"required" format:"date-time" json:"-"`
-	// Start of the time range as an ISO 8601 date-time with timezone, for example
-	// 2026-04-08T18:56:46Z
+	// Start of the time range on a UTC hour boundary as an ISO 8601 date-time with
+	// timezone.
 	StartingAt time.Time `query:"starting_at" api:"required" format:"date-time" json:"-"`
 	// Time window size. HOUR supports up to 31 days per query; DAY supports up to 365
 	// days per query.
@@ -127,6 +145,8 @@ type AdminUsageListParams struct {
 	Applications AdminUsageListParamsApplicationsUnion `query:"applications[],omitzero" json:"-"`
 	// Group results by workspace_id and/or application
 	GroupBy AdminUsageListParamsGroupByUnion `query:"group_by[],omitzero" json:"-"`
+	// Filter usage to one or more units. When omitted, returns all units.
+	Units AdminUsageListParamsUnitsUnion `query:"units[],omitzero" json:"-"`
 	// Filter to specific workspace IDs
 	WorkspaceIDs AdminUsageListParamsWorkspaceIDsUnion `query:"workspace_ids[],omitzero" json:"-"`
 	paramObj
@@ -207,6 +227,34 @@ type AdminUsageListParamsGroupByArrayItem string
 const (
 	AdminUsageListParamsGroupByArrayItemWorkspaceID AdminUsageListParamsGroupByArrayItem = "workspace_id"
 	AdminUsageListParamsGroupByArrayItemApplication AdminUsageListParamsGroupByArrayItem = "application"
+)
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type AdminUsageListParamsUnitsUnion struct {
+	// Check if union is this variant with
+	// !param.IsOmitted(union.OfAdminUsageListsUnitsString)
+	OfAdminUsageListsUnitsString         param.Opt[AdminUsageListParamsUnitsString] `query:",omitzero,inline"`
+	OfAdminUsageListsUnitsArrayItemArray []AdminUsageListParamsUnitsArrayItem       `query:",omitzero,inline"`
+	paramUnion
+}
+
+type AdminUsageListParamsUnitsString string
+
+const (
+	AdminUsageListParamsUnitsStringPredictionUnits AdminUsageListParamsUnitsString = "prediction_units"
+	AdminUsageListParamsUnitsStringMilliUsd        AdminUsageListParamsUnitsString = "milli_usd"
+)
+
+// Unit of measurement for `quantity`. `prediction_units` counts legacy
+// prediction-based billing units; `milli_usd` measures spend in thousandths of a
+// US dollar (1000 = $1.00).
+type AdminUsageListParamsUnitsArrayItem string
+
+const (
+	AdminUsageListParamsUnitsArrayItemPredictionUnits AdminUsageListParamsUnitsArrayItem = "prediction_units"
+	AdminUsageListParamsUnitsArrayItemMilliUsd        AdminUsageListParamsUnitsArrayItem = "milli_usd"
 )
 
 // Only one field can be non-zero.

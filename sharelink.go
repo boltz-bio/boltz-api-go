@@ -1004,11 +1004,16 @@ type ShareLinkListPipelineResultsResponseWarning struct {
 	// Machine-readable warning code (e.g. "low_confidence", "unusual_geometry")
 	Code string `json:"code" api:"required"`
 	// Human-readable description of the warning
-	Message string `json:"message" api:"required"`
+	Message string                                                  `json:"message" api:"required"`
+	Details ShareLinkListPipelineResultsResponseWarningDetailsUnion `json:"details"`
+	// Whether this issue can be repaired.
+	Repairable bool `json:"repairable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Code        respjson.Field
 		Message     respjson.Field
+		Details     respjson.Field
+		Repairable  respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -1019,6 +1024,355 @@ func (r ShareLinkListPipelineResultsResponseWarning) RawJSON() string { return r
 func (r *ShareLinkListPipelineResultsResponseWarning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// ShareLinkListPipelineResultsResponseWarningDetailsUnion contains all possible
+// properties and values from
+// [ShareLinkListPipelineResultsResponseWarningDetailsObject],
+// [ShareLinkListPipelineResultsResponseWarningDetailsObject2],
+// [ShareLinkListPipelineResultsResponseWarningDetailsObject3],
+// [ShareLinkListPipelineResultsResponseWarningDetailsObject4].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ShareLinkListPipelineResultsResponseWarningDetailsUnion struct {
+	Code string `json:"code"`
+	// This field is from variant
+	// [ShareLinkListPipelineResultsResponseWarningDetailsObject].
+	Sites []ShareLinkListPipelineResultsResponseWarningDetailsObjectSite `json:"sites"`
+	// This field is from variant
+	// [ShareLinkListPipelineResultsResponseWarningDetailsObject2].
+	Clashes []ShareLinkListPipelineResultsResponseWarningDetailsObject2Clash `json:"clashes"`
+	// This field is a union of
+	// [[]ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif],
+	// [[]ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif]
+	Motifs ShareLinkListPipelineResultsResponseWarningDetailsUnionMotifs `json:"motifs"`
+	JSON   struct {
+		Code    respjson.Field
+		Sites   respjson.Field
+		Clashes respjson.Field
+		Motifs  respjson.Field
+		raw     string
+	} `json:"-"`
+}
+
+func (u ShareLinkListPipelineResultsResponseWarningDetailsUnion) AsShareLinkListPipelineResultsResponseWarningDetailsObject() (v ShareLinkListPipelineResultsResponseWarningDetailsObject) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ShareLinkListPipelineResultsResponseWarningDetailsUnion) AsShareLinkListPipelineResultsResponseWarningDetailsObject2() (v ShareLinkListPipelineResultsResponseWarningDetailsObject2) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ShareLinkListPipelineResultsResponseWarningDetailsUnion) AsShareLinkListPipelineResultsResponseWarningDetailsObject3() (v ShareLinkListPipelineResultsResponseWarningDetailsObject3) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ShareLinkListPipelineResultsResponseWarningDetailsUnion) AsShareLinkListPipelineResultsResponseWarningDetailsObject4() (v ShareLinkListPipelineResultsResponseWarningDetailsObject4) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ShareLinkListPipelineResultsResponseWarningDetailsUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ShareLinkListPipelineResultsResponseWarningDetailsUnionMotifs is an implicit
+// subunion of [ShareLinkListPipelineResultsResponseWarningDetailsUnion].
+// ShareLinkListPipelineResultsResponseWarningDetailsUnionMotifs provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [ShareLinkListPipelineResultsResponseWarningDetailsUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfShareLinkListPipelineResultsResponseWarningDetailsObject3Motifs
+// OfShareLinkListPipelineResultsResponseWarningDetailsObject4Motifs]
+type ShareLinkListPipelineResultsResponseWarningDetailsUnionMotifs struct {
+	// This field will be present if the value is a
+	// [[]ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif] instead of an
+	// object.
+	OfShareLinkListPipelineResultsResponseWarningDetailsObject3Motifs []ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif] instead of an
+	// object.
+	OfShareLinkListPipelineResultsResponseWarningDetailsObject4Motifs []ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif `json:",inline"`
+	JSON                                                              struct {
+		OfShareLinkListPipelineResultsResponseWarningDetailsObject3Motifs respjson.Field
+		OfShareLinkListPipelineResultsResponseWarningDetailsObject4Motifs respjson.Field
+		raw                                                               string
+	} `json:"-"`
+}
+
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsUnionMotifs) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject struct {
+	Code constant.GlycanProximity `json:"code" default:"glycan_proximity"`
+	// Target residues whose attached glycans the binder approaches
+	Sites []ShareLinkListPipelineResultsResponseWarningDetailsObjectSite `json:"sites" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Sites       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject) RawJSON() string { return r.JSON.raw }
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObjectSite struct {
+	// Target chain ID in the result structure
+	ChainID string `json:"chain_id" api:"required"`
+	// Zero-based position in the target entity sequence, not author numbering
+	ResidueIndex int64 `json:"residue_index" api:"required"`
+	// Author insertion code, for display
+	Icode string `json:"icode"`
+	// Author residue number, for display
+	Resnum int64 `json:"resnum"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID      respjson.Field
+		ResidueIndex respjson.Field
+		Icode        respjson.Field
+		Resnum       respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObjectSite) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObjectSite) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject2 struct {
+	// Residue pairs that overlap, largest overlap first
+	Clashes []ShareLinkListPipelineResultsResponseWarningDetailsObject2Clash `json:"clashes" api:"required"`
+	Code    constant.ReferenceClash                                          `json:"code" default:"reference_clash"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Clashes     respjson.Field
+		Code        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject2) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject2) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject2Clash struct {
+	Binder ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashBinder `json:"binder" api:"required"`
+	// How far the closest atom pair overlaps
+	OverlapAngstroms float64                                                                 `json:"overlap_angstroms" api:"required"`
+	Reference        ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashReference `json:"reference" api:"required"`
+	// The reference structure the binder overlaps
+	ReferenceID string `json:"reference_id" api:"required"`
+	// Any of "input_target", "preserved".
+	Source ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashSource `json:"source"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Binder           respjson.Field
+		OverlapAngstroms respjson.Field
+		Reference        respjson.Field
+		ReferenceID      respjson.Field
+		Source           respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject2Clash) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject2Clash) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashBinder struct {
+	// Binder chain ID
+	ChainID string `json:"chain_id" api:"required"`
+	// Zero-based position in the binder chain sequence
+	ResidueIndex int64 `json:"residue_index" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID      respjson.Field
+		ResidueIndex respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashBinder) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashBinder) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashReference struct {
+	// Chain ID in the reference structure
+	ChainID string `json:"chain_id" api:"required"`
+	// Author residue number in the reference structure
+	Resnum int64 `json:"resnum" api:"required"`
+	// Author insertion code in the reference structure
+	Icode string `json:"icode"`
+	// Zero-based position in the reference chain, when it is known
+	ResidueIndex int64 `json:"residue_index"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID      respjson.Field
+		Resnum       respjson.Field
+		Icode        respjson.Field
+		ResidueIndex respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashReference) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashSource string
+
+const (
+	ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashSourceInputTarget ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashSource = "input_target"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashSourcePreserved   ShareLinkListPipelineResultsResponseWarningDetailsObject2ClashSource = "preserved"
+)
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject3 struct {
+	// Any of "motif_exclusion", "glycosylation_motif".
+	Code   ShareLinkListPipelineResultsResponseWarningDetailsObject3Code    `json:"code" api:"required"`
+	Motifs []ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif `json:"motifs" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Motifs      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject3) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject3) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject3Code string
+
+const (
+	ShareLinkListPipelineResultsResponseWarningDetailsObject3CodeMotifExclusion     ShareLinkListPipelineResultsResponseWarningDetailsObject3Code = "motif_exclusion"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject3CodeGlycosylationMotif ShareLinkListPipelineResultsResponseWarningDetailsObject3Code = "glycosylation_motif"
+)
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif struct {
+	// Binder chain ID
+	ChainID string `json:"chain_id" api:"required"`
+	// Zero-based inclusive end of the match
+	EndIndex int64 `json:"end_index" api:"required"`
+	// The motif that matched
+	Motif string `json:"motif" api:"required"`
+	// Zero-based start of the match in the chain sequence
+	StartIndex int64 `json:"start_index" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChainID     respjson.Field
+		EndIndex    respjson.Field
+		Motif       respjson.Field
+		StartIndex  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject3Motif) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject4 struct {
+	Code   constant.CdrMotifFailed                                          `json:"code" default:"cdr_motif_failed"`
+	Motifs []ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif `json:"motifs" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Code        respjson.Field
+		Motifs      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject4) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject4) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif struct {
+	Motif string `json:"motif" api:"required"`
+	// Any of "H1", "H2", "H3", "L1", "L2", "L3".
+	Region ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion `json:"region" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Motif       respjson.Field
+		Region      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ShareLinkListPipelineResultsResponseWarningDetailsObject4Motif) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion string
+
+const (
+	ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegionH1 ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion = "H1"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegionH2 ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion = "H2"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegionH3 ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion = "H3"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegionL1 ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion = "L1"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegionL2 ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion = "L2"
+	ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegionL3 ShareLinkListPipelineResultsResponseWarningDetailsObject4MotifRegion = "L3"
+)
 
 type ShareLinkReadResponse struct {
 	// Share link ID.
@@ -2243,9 +2597,8 @@ func (r *ShareLinkReadResponsePipelineProteinDesignRunResponseInputUnionGlobalDe
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponse struct {
 	// Binder specification for protein design. Use no_template for sequence-defined
 	// binders, structure_template for uploaded binder structures, boltz_curated for
-	// Boltz-managed nanobody and antibody defaults, or
-	// uniformly_sampled_specifications to sample uniformly across multiple binder
-	// specifications.
+	// Boltz-managed VHH and antibody defaults, or uniformly_sampled_specifications to
+	// sample uniformly across multiple binder specifications.
 	BinderSpecification ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUnion `json:"binder_specification" api:"required"`
 	// Number of protein designs to generate. Must be between 10 and 1,000,000.
 	NumProteins int64 `json:"num_proteins" api:"required"`
@@ -2387,7 +2740,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunI
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseChainSelectionUnion `json:"chain_selection" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality  ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality  `json:"modality" api:"required"`
 	Structure ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseStructure `json:"structure" api:"required"`
 	Type      constant.StructureTemplate                                                                                                                             `json:"type" default:"structure_template"`
@@ -2720,6 +3073,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunI
 const (
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityPeptide       ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "peptide"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityAntibody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "antibody"
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityVhh           ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityNanobody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityCustomProtein ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -2785,7 +3139,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunI
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality `json:"modality" api:"required"`
 	Type     constant.NoTemplate                                                                                                                            `json:"type" default:"no_template"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
@@ -3358,6 +3712,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunI
 const (
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityPeptide       ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "peptide"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityAntibody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "antibody"
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityVhh           ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityNanobody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModalityCustomProtein ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -3767,15 +4122,15 @@ func (r *ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesign
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponse struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                          `json:"type" default:"boltz_curated"`
 	// Constraints applied during sequence design
@@ -3803,6 +4158,7 @@ func (r *ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesign
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder string
 
 const (
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzVhh      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzNanobody ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzAntibody ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_antibody"
 )
@@ -3966,7 +4322,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunI
 	// (crop_residues). Omit design_motifs to include the chain as fixed scaffold
 	// context.
 	ChainSelection map[string]ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseChainSelectionUnion `json:"chain_selection" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality  ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality  `json:"modality" api:"required"`
 	Structure ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseStructure `json:"structure" api:"required"`
 	Type      constant.StructureTemplate                                                                                                                                                                                  `json:"type" default:"structure_template"`
@@ -4299,6 +4655,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunI
 const (
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityPeptide       ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "peptide"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityAntibody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "antibody"
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityVhh           ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityNanobody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModalityCustomProtein ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationStructureTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -4364,7 +4721,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunI
 	// entity. Additional fixed entities (RNA, DNA, ligands) can be included as part of
 	// the complex.
 	Entities []ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality `json:"modality" api:"required"`
 	Type     constant.NoTemplate                                                                                                                                                                                 `json:"type" default:"no_template"`
 	// Covalent bond constraints between atoms in the binder complex. If defining bonds
@@ -4937,6 +5294,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunI
 const (
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityPeptide       ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "peptide"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityAntibody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "antibody"
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityVhh           ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityNanobody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModalityCustomProtein ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationNoTemplateBinderSpecResponseModality = "custom_protein"
 )
@@ -5346,15 +5704,15 @@ func (r *ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesign
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Boltz-managed curated binder specification. Choose a curated nanobody or
-// antibody family and Boltz will select from maintained template lists during
-// design. The curated lists are managed by Boltz and may be updated over time to
-// improve quality and coverage.
+// Boltz-managed curated binder specification. Choose a curated VHH or antibody
+// family and Boltz will select from maintained template lists during design. The
+// curated lists are managed by Boltz and may be updated over time to improve
+// quality and coverage.
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponse struct {
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                                                                               `json:"type" default:"boltz_curated"`
 	// Constraints applied during sequence design
@@ -5382,6 +5740,7 @@ func (r *ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesign
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder string
 
 const (
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzVhh      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzNanobody ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinderBoltzAntibody ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBoltzCuratedBinderSpecResponseBinder = "boltz_antibody"
 )
@@ -5422,6 +5781,7 @@ func (r *ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesign
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder string
 
 const (
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzVhh      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzNanobody ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinderBoltzAntibody ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationBinder = "boltz_antibody"
 )
@@ -5431,6 +5791,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunI
 const (
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityPeptide       ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "peptide"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityAntibody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "antibody"
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityVhh           ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityNanobody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModalityCustomProtein ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationUniformlySampledBinderSpecResponseBinderSpecificationModality = "custom_protein"
 )
@@ -5440,6 +5801,7 @@ const (
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBinder string
 
 const (
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzVhh      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzNanobody ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBinderBoltzAntibody ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationBinder = "boltz_antibody"
 )
@@ -5449,6 +5811,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunI
 const (
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationModalityPeptide       ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "peptide"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationModalityAntibody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "antibody"
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationModalityVhh           ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationModalityNanobody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationModalityCustomProtein ShareLinkReadResponsePipelineProteinDesignRunResponseInputProteinDesignRunInputResponseBinderSpecificationModality = "custom_protein"
 )
@@ -7000,7 +7363,7 @@ func (r *ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProtein
 
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponse struct {
 	Entities []ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality `json:"modality" api:"required"`
 	Bonds    []ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseBond   `json:"bonds"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -8148,6 +8511,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesi
 const (
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityPeptide       ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "peptide"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityAntibody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "antibody"
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityVhh           ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityNanobody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModalityCustomProtein ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderSingleProteinDesignBinderResponseModality = "custom_protein"
 )
@@ -8530,7 +8894,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesi
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                            `json:"type" default:"boltz_curated"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -8555,6 +8919,7 @@ func (r *ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProtein
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder string
 
 const (
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzVhh      ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzNanobody ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinderBoltzAntibody ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderProteinDesignBoltzCuratedBinderResponseBinder = "boltz_antibody"
 )
@@ -8632,7 +8997,7 @@ func (r *ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProtein
 
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponse struct {
 	Entities []ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseEntityUnion `json:"entities" api:"required"`
-	// Any of "peptide", "antibody", "nanobody", "custom_protein".
+	// Any of "peptide", "antibody", "vhh", "nanobody", "custom_protein".
 	Modality ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality `json:"modality" api:"required"`
 	Bonds    []ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseBond   `json:"bonds"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -9780,6 +10145,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesi
 const (
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityPeptide       ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "peptide"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityAntibody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "antibody"
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityVhh           ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityNanobody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModalityCustomProtein ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationSingleProteinDesignBinderResponseModality = "custom_protein"
 )
@@ -10162,7 +10528,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesi
 	// Boltz-managed curated binder family. Boltz maintains and may update the
 	// underlying template lists on behalf of customers.
 	//
-	// Any of "boltz_nanobody", "boltz_antibody".
+	// Any of "boltz_vhh", "boltz_nanobody", "boltz_antibody".
 	Binder ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder `json:"binder" api:"required"`
 	Type   constant.BoltzCurated                                                                                                                                                                                    `json:"type" default:"boltz_curated"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -10187,6 +10553,7 @@ func (r *ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProtein
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder string
 
 const (
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzVhh      ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzNanobody ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinderBoltzAntibody ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationProteinDesignBoltzCuratedBinderResponseBinder = "boltz_antibody"
 )
@@ -10196,6 +10563,7 @@ const (
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder string
 
 const (
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzVhh      ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzNanobody ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinderBoltzAntibody ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationBinder = "boltz_antibody"
 )
@@ -10205,6 +10573,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesi
 const (
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityPeptide       ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "peptide"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityAntibody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "antibody"
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityVhh           ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityNanobody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModalityCustomProtein ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderUniformlySampledProteinDesignBinderResponseSpecificationModality = "custom_protein"
 )
@@ -10214,6 +10583,7 @@ const (
 type ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderBinder string
 
 const (
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzVhh      ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzNanobody ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderBinderBoltzAntibody ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderBinder = "boltz_antibody"
 )
@@ -10223,6 +10593,7 @@ type ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesi
 const (
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderModalityPeptide       ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderModality = "peptide"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderModalityAntibody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderModality = "antibody"
+	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderModalityVhh           ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderModality = "vhh"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderModalityNanobody      ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderModality = "nanobody"
 	ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderModalityCustomProtein ShareLinkReadResponsePipelineProteinDesignRunResponseInputBinderProteinDesignRunInputResponseBinderModality = "custom_protein"
 )
